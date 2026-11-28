@@ -1,0 +1,12 @@
+// Inter (variable, weights 100–900), bundled from @fontsource-variable/inter.
+@use '@fontsource-variable/inter';
+
+:root {
+  --font-sans:
+    'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    sans-serif;
+}
+
+body {
+  font-family: var(--font-sans);
+}
