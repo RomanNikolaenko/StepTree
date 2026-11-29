@@ -58,6 +58,20 @@ cargo fmt
 у `src-tauri/src/lib.rs`); під `ng serve` у браузері — у `localStorage`. Файл `projects.json`,
 що лишився з часів до входу, переходить до першого користувача, який увійде на цьому пристрої.
 
+## База даних
+
+Схема Supabase (таблиці `projects` і `steps`, злиття змін по полях, правила RLS) — у SQL-міграціях
+`src-tauri/migrations/`. Потрібен `DATABASE_URL` у `.env`: рядок підключення через **session pooler**
+Supabase (пряма адреса бази доступна лише через IPv6).
+
+```sh
+cd src-tauri
+cargo run --bin migrate          # застосувати міграції
+cargo test --test db -- --ignored   # тести схеми й RLS (у транзакціях, що відкочуються)
+```
+
+Міграції в CI не запускаються; тести бази там пропускаються.
+
 ## Структура
 
 ```
