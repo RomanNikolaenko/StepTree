@@ -244,6 +244,73 @@ describe('App', () => {
       expect(root.querySelector('[role="menu"]')).toBeNull();
     });
 
+    describe('project names', () => {
+      /** Вводить текст у вікно з назвою й натискає кнопку збереження. */
+      async function fillPrompt(
+        fixture: Awaited<ReturnType<typeof start>>['fixture'],
+        root: HTMLElement,
+        name: string,
+      ) {
+        await fixture.whenStable();
+        const input = root.querySelector<HTMLInputElement>('[role="dialog"] input[name="prompt"]')!;
+        input.value = name;
+        input.dispatchEvent(new Event('input'));
+        await fixture.whenStable();
+        root.querySelector<HTMLButtonElement>('[role="dialog"] button[type="submit"]')!.click();
+        await settle(fixture);
+      }
+
+      it('asks for the name before creating a project', async () => {
+        const { fixture, root } = await start();
+        root.querySelector<HTMLButtonElement>('.plus')!.click();
+        await fixture.whenStable();
+        expect(root.querySelector('[role="dialog"] h2')?.textContent).toContain('Новий проект');
+
+        await fillPrompt(fixture, root, 'Мобільний банк');
+
+        expect(texts(root, '.card__text')[0]).toBe('Мобільний банк');
+        expect(root.querySelector('h1')?.textContent).toContain('Мобільний банк');
+        expect(root.querySelector('[role="dialog"]')).toBeNull();
+      });
+
+      it('creates nothing when the dialog is cancelled', async () => {
+        const { fixture, root } = await start();
+        root.querySelector<HTMLButtonElement>('.plus')!.click();
+        await fixture.whenStable();
+
+        buttonWithText(root.querySelector('[role="dialog"]')!, 'Скасувати')!.click();
+        await settle(fixture);
+
+        expect(texts(root, '.card__text')).toEqual([
+          'StepTree',
+          'Лендінг студії',
+          'Мобільний клієнт',
+        ]);
+      });
+
+      it('renames a project from its card', async () => {
+        const { fixture, root } = await start();
+        root.querySelector<HTMLButtonElement>('.card__edit')!.click();
+        await fixture.whenStable();
+        const input = root.querySelector<HTMLInputElement>('[role="dialog"] input[name="prompt"]')!;
+        expect(input.value).toBe('StepTree');
+
+        await fillPrompt(fixture, root, 'StepTree 2.0');
+
+        expect(texts(root, '.card__text')[0]).toBe('StepTree 2.0');
+      });
+
+      it('renames the open project from the header', async () => {
+        const { fixture, root } = await start();
+        root.querySelector<HTMLButtonElement>('.head__edit')!.click();
+
+        await fillPrompt(fixture, root, 'Новий StepTree');
+
+        expect(root.querySelector('h1')?.textContent).toContain('Новий StepTree');
+        expect(texts(root, '.card__text')[0]).toBe('Новий StepTree');
+      });
+    });
+
     it('opens settings with Ctrl+, and switches the theme', async () => {
       const { fixture, root } = await start();
 

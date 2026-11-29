@@ -11,11 +11,9 @@ import { ProjectsStore } from '../state/projects-store';
 import { StepRow } from '../state/models';
 import { flatten } from '../state/tree';
 import { DialogService } from '../ui/dialog.service';
-import { AutoFocus } from './auto-focus';
 
 @Component({
   selector: 'app-step-tree',
-  imports: [AutoFocus],
   templateUrl: './step-tree.html',
   styleUrl: './step-tree.scss',
 })
@@ -24,7 +22,6 @@ export class StepTree {
   private readonly dialog = inject(DialogService);
   protected readonly rows = computed(() => flatten(this.store.selectedProject()?.steps ?? []));
   protected readonly editingId = signal<string | null>(null);
-  protected readonly editingProjectName = signal(false);
 
   private readonly stepInputs = viewChildren<ElementRef<HTMLInputElement>>('stepInput');
 
@@ -107,10 +104,15 @@ export class StepTree {
     }
   }
 
-  protected commitProjectName(value: string): void {
-    const project = this.store.selectedProject();
-    if (project) this.store.renameProject(project.id, value);
-    this.editingProjectName.set(false);
+  protected async renameProject(id: string, current: string): Promise<void> {
+    const name = await this.dialog.prompt({
+      title: 'Перейменувати проект',
+      label: 'Назва',
+      value: current,
+      confirmLabel: 'Зберегти',
+      maxLength: 200,
+    });
+    if (name) this.store.renameProject(id, name);
   }
 
   private commit(id: string, value: string): void {

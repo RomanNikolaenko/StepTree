@@ -5,26 +5,25 @@
 
   <header class="head">
     <div class="head__row">
-      @if (editingProjectName()) {
-        <input
-          class="head__input"
-          appAutoFocus
-          aria-label="Назва проекту"
-          [value]="project.name"
-          (blur)="commitProjectName($any($event.target).value)"
-          (keydown.enter)="commitProjectName($any($event.target).value)"
-          (keydown.escape)="editingProjectName.set(false)"
-        />
-      } @else {
-        <h1
-          class="head__title"
-          [class.head__title--muted]="!project.steps.length"
-          title="Подвійний клік — перейменувати"
-          (dblclick)="editingProjectName.set(true)"
-        >
-          {{ project.name }}
-        </h1>
-      }
+      <h1
+        class="head__title"
+        [class.head__title--muted]="!project.steps.length"
+        title="Подвійний клік — перейменувати"
+        (dblclick)="renameProject(project.id, project.name)"
+      >
+        {{ project.name }}
+      </h1>
+      <button
+        class="head__edit"
+        type="button"
+        title="Перейменувати проект"
+        aria-label="Перейменувати проект"
+        (click)="renameProject(project.id, project.name)"
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M10.8 2.6a1.6 1.6 0 0 1 2.3 2.3L5.5 12.5 2.5 13.5l1-3z" />
+        </svg>
+      </button>
       <span class="head__pct"
         >{{ progress.done }} / {{ progress.total }} · {{ progress.percent }}%</span
       >

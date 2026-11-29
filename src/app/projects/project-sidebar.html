@@ -20,32 +20,34 @@
       (click)="store.selectProject(project.id)"
     >
       <div class="card__name">
-        @if (editingId() === project.id) {
-          <input
-            class="card__input"
-            appAutoFocus
-            aria-label="Назва проекту"
-            [value]="project.name"
-            (click)="$event.stopPropagation()"
-            (blur)="commit(project.id, $any($event.target).value)"
-            (keydown)="onKey($event, project.id)"
-          />
-        } @else {
-          <span
-            class="card__text"
-            title="Подвійний клік — перейменувати"
-            (dblclick)="editingId.set(project.id)"
-            >{{ project.name }}</span
-          >
+        <span
+          class="card__text"
+          title="Подвійний клік — перейменувати"
+          (dblclick)="renameProject($event, project.id, project.name)"
+          >{{ project.name }}</span
+        >
+        <span class="card__tools">
           <button
-            class="card__del"
+            class="card__tool card__edit"
+            type="button"
+            title="Перейменувати проект"
+            aria-label="Перейменувати проект"
+            (click)="renameProject($event, project.id, project.name)"
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M10.8 2.6a1.6 1.6 0 0 1 2.3 2.3L5.5 12.5 2.5 13.5l1-3z" />
+            </svg>
+          </button>
+          <button
+            class="card__tool card__del"
             type="button"
             title="Видалити проект"
+            aria-label="Видалити проект"
             (click)="deleteProject($event, project.id, project.name)"
           >
-            ✕
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
           </button>
-        }
+        </span>
       </div>
       <div class="track"><span [style.width.%]="progress.percent"></span></div>
       <div class="card__meta">

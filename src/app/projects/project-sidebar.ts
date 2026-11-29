@@ -1,12 +1,14 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { ProjectsStore } from '../state/projects-store';
-import { AutoFocus } from '../steps/auto-focus';
 import { DialogService } from '../ui/dialog.service';
 import { UserMenu } from './user-menu';
 
+/** Ліміт назви проекту в базі (`check` у міграції). */
+const PROJECT_NAME_MAX = 200;
+
 @Component({
   selector: 'app-project-sidebar',
-  imports: [AutoFocus, UserMenu],
+  imports: [UserMenu],
   templateUrl: './project-sidebar.html',
   styleUrl: './project-sidebar.scss',
   host: { class: 'on-side' },
@@ -14,23 +16,29 @@ import { UserMenu } from './user-menu';
 export class ProjectSidebar {
   protected readonly store = inject(ProjectsStore);
   private readonly dialog = inject(DialogService);
-  protected readonly editingId = signal<string | null>(null);
 
-  protected addProject(): void {
-    this.editingId.set(this.store.addProject());
+  /** Проект створюється лише з назвою, яку ввели у вікні. */
+  protected async addProject(): Promise<void> {
+    const name = await this.dialog.prompt({
+      title: 'Новий проект',
+      label: 'Назва',
+      placeholder: 'Наприклад, Мобільний застосунок',
+      confirmLabel: 'Створити',
+      maxLength: PROJECT_NAME_MAX,
+    });
+    if (name) this.store.addProject(name);
   }
 
-  protected commit(id: string, value: string): void {
-    this.store.renameProject(id, value);
-    this.editingId.set(null);
-  }
-
-  protected onKey(event: KeyboardEvent, id: string): void {
-    if (event.key === 'Enter') {
-      this.commit(id, (event.target as HTMLInputElement).value);
-    } else if (event.key === 'Escape') {
-      this.editingId.set(null);
-    }
+  protected async renameProject(event: Event, id: string, current: string): Promise<void> {
+    event.stopPropagation();
+    const name = await this.dialog.prompt({
+      title: 'Перейменувати проект',
+      label: 'Назва',
+      value: current,
+      confirmLabel: 'Зберегти',
+      maxLength: PROJECT_NAME_MAX,
+    });
+    if (name) this.store.renameProject(id, name);
   }
 
   protected async deleteProject(event: MouseEvent, id: string, name: string): Promise<void> {

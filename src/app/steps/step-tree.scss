@@ -31,16 +31,39 @@
   }
 }
 
-.head__input {
-  min-width: 0;
+.head__edit {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-left: -4px;
   padding: 0;
   border: 0;
-  outline: 0;
+  border-radius: 6px;
   background: transparent;
-  color: var(--accent);
-  font-size: calc(17px * var(--font-scale));
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  color: var(--muted);
+  cursor: pointer;
+
+  svg {
+    width: 13px;
+    height: 13px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &:hover {
+    background: var(--accent-soft);
+    color: var(--text);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
 }
 
 .head__pct {
