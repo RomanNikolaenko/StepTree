@@ -200,7 +200,7 @@ describe('ProjectsStore', () => {
 
   it('puts a new project first and selects it', async () => {
     const store = await openSynced();
-    const id = store.addProject();
+    const id = store.addProject('Новий проект');
 
     expect(store.projects()[0].id).toBe(id);
     expect(store.selectedProjectId()).toBe(id);

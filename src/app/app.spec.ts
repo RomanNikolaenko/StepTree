@@ -142,7 +142,7 @@ describe('App', () => {
 
     it('shows the empty state for a new project', async () => {
       const { fixture, root } = await start();
-      TestBed.inject(ProjectsStore).addProject();
+      TestBed.inject(ProjectsStore).addProject('Порожній проект');
       await fixture.whenStable();
 
       expect(root.querySelector('.empty h2')?.textContent).toContain('Кроків ще немає');
@@ -315,6 +315,22 @@ describe('App', () => {
 
         expect(root.querySelector('h1')?.textContent).toContain('Новий StepTree');
         expect(texts(root, '.card__text')[0]).toBe('Новий StepTree');
+      });
+
+      it('asks for the name when creating from the empty screen too', async () => {
+        localStorage.clear(); // жодного проекту — порожній екран із кнопкою «+ Новий проект»
+        const { fixture, root } = await start();
+        expect(root.querySelector('.empty h2')?.textContent).toContain('Немає жодного проекту');
+
+        buttonWithText(root.querySelector('.empty')!, 'Новий проект')!.click();
+        await fixture.whenStable();
+        expect(texts(root, '.card__text')).toEqual([]); // нічого не створено до введення назви
+        expect(root.querySelector('[role="dialog"] h2')?.textContent).toContain('Новий проект');
+
+        await fillPrompt(fixture, root, 'Мій перший проект');
+
+        expect(texts(root, '.card__text')).toEqual(['Мій перший проект']);
+        expect(root.querySelector('h1')?.textContent).toContain('Мій перший проект');
       });
     });
 

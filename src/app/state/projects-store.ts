@@ -293,7 +293,8 @@ export class ProjectsStore {
     this.state.update((state) => ({ ...state, ui: { ...state.ui, selectedProjectId: id } }));
   }
 
-  addProject(name = 'Новий проект'): string {
+  /** Назва обов'язкова: інтерфейс питає її у вікні (`ProjectDialogs.create`). */
+  addProject(name: string): string {
     const id = crypto.randomUUID();
     this.change((change, ownerId) => {
       const stamp = change.stamp();

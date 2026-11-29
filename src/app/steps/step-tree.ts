@@ -10,6 +10,7 @@ import {
 import { ProjectsStore } from '../state/projects-store';
 import { StepRow } from '../state/models';
 import { flatten } from '../state/tree';
+import { ProjectDialogs } from '../projects/project-dialogs';
 import { DialogService } from '../ui/dialog.service';
 
 @Component({
@@ -20,6 +21,7 @@ import { DialogService } from '../ui/dialog.service';
 export class StepTree {
   protected readonly store = inject(ProjectsStore);
   private readonly dialog = inject(DialogService);
+  private readonly projectDialogs = inject(ProjectDialogs);
   protected readonly rows = computed(() => flatten(this.store.selectedProject()?.steps ?? []));
   protected readonly editingId = signal<string | null>(null);
 
@@ -104,15 +106,12 @@ export class StepTree {
     }
   }
 
-  protected async renameProject(id: string, current: string): Promise<void> {
-    const name = await this.dialog.prompt({
-      title: 'Перейменувати проект',
-      label: 'Назва',
-      value: current,
-      confirmLabel: 'Зберегти',
-      maxLength: 200,
-    });
-    if (name) this.store.renameProject(id, name);
+  protected renameProject(id: string, current: string): void {
+    void this.projectDialogs.rename(id, current);
+  }
+
+  protected createProject(): void {
+    void this.projectDialogs.create();
   }
 
   private commit(id: string, value: string): void {
