@@ -35,6 +35,29 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt
 ```
 
+## Релізи й оновлення
+
+Версія застосунку одна — у `package.json` (`src-tauri/tauri.conf.json` бере її звідти).
+Реліз збирає GitHub Actions (`.github/workflows/release.yml`), коли в репозиторій потрапляє тег `v*`:
+
+```sh
+npm version patch        # або minor / major: оновлює версію і створює тег vX.Y.Z
+git push --follow-tags   # workflow збирає Windows, macOS і Linux і публікує реліз
+```
+
+Встановлений StepTree перевіряє `latest.json` з останнього релізу під час старту. Якщо є нова
+версія, у сайдбарі з'являється кнопка «Оновити»; вручну — «Налаштування → Версія».
+
+Оновлення підписуються ключем Tauri. Приватний ключ лежить поза репозиторієм
+(`%USERPROFILE%\.tauri\steptree.key`), публічний — у `plugins.updater.pubkey`. Для збірки в CI
+додайте секрети репозиторію (GitHub → Settings → Secrets and variables → Actions):
+
+- `TAURI_SIGNING_PRIVATE_KEY` — вміст файлу `steptree.key`;
+- `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` — порожній рядок (ключ без пароля).
+
+Якщо приватний ключ загубиться, наявні встановлення не зможуть прийняти наступні оновлення.
+Інсталятори не підписані сертифікатом Windows/Apple, тож система при першому запуску попередить.
+
 ## Макет
 
 Інтерфейс зроблено за макетом [`.mock/mockup.html`](.mock/mockup.html):

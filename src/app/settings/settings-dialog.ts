@@ -1,9 +1,10 @@
 import { DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { AuthService } from '../auth/auth.service';
+import { UpdateService } from '../update/update.service';
 import { FONT_SCALES, SettingsService, Theme } from './settings.service';
 
-/** Вікно «Налаштування»: акаунт, тема й розмір шрифту. Відкривається з меню користувача або Ctrl+,. */
+/** Вікно «Налаштування»: акаунт, тема, розмір шрифту й оновлення. Відкривається з меню користувача або Ctrl+,. */
 @Component({
   selector: 'app-settings-dialog',
   imports: [DecimalPipe],
@@ -62,6 +63,46 @@ import { FONT_SCALES, SettingsService, Theme } from './settings.service';
               }
             </div>
           </div>
+
+          <div class="row">
+            <span class="label">Версія</span>
+            <span class="version">
+              @if (update.state() === 'unsupported') {
+                <span class="hint">Оновлення доступні в застосунку</span>
+              } @else {
+                <span class="value">{{ update.currentVersion() ?? '—' }}</span>
+                @switch (update.state()) {
+                  @case ('checking') {
+                    <button class="btn" type="button" disabled>Перевірка…</button>
+                  }
+                  @case ('available') {
+                    <button class="btn btn--primary" type="button" (click)="update.install()">
+                      Оновити до {{ update.availableVersion() }}
+                    </button>
+                  }
+                  @case ('downloading') {
+                    <button class="btn" type="button" disabled>
+                      Завантаження{{ percent() === null ? '…' : ' ' + percent() + '%' }}
+                    </button>
+                  }
+                  @case ('restarting') {
+                    <button class="btn" type="button" disabled>Перезапуск…</button>
+                  }
+                  @default {
+                    <button class="btn" type="button" (click)="update.check()">
+                      Перевірити оновлення
+                    </button>
+                  }
+                }
+              }
+            </span>
+          </div>
+          @if (update.state() === 'upToDate') {
+            <p class="status">Остання версія — оновлень немає.</p>
+          }
+          @if (update.error(); as error) {
+            <p class="status status--error">{{ error }}</p>
+          }
         </section>
       </div>
     }
@@ -115,6 +156,33 @@ import { FONT_SCALES, SettingsService, Theme } from './settings.service';
       white-space: nowrap;
     }
 
+    .version {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+
+      .btn {
+        padding: 4px 10px;
+      }
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: calc(12px * var(--font-scale));
+    }
+
+    .status {
+      margin: -4px 0 6px;
+      color: var(--muted);
+      font-size: calc(11.5px * var(--font-scale));
+      text-align: right;
+
+      &--error {
+        color: var(--danger);
+      }
+    }
+
     .segmented {
       display: flex;
       padding: 2px;
@@ -149,6 +217,11 @@ import { FONT_SCALES, SettingsService, Theme } from './settings.service';
 export class SettingsDialog {
   protected readonly settings = inject(SettingsService);
   protected readonly auth = inject(AuthService);
+  protected readonly update = inject(UpdateService);
+  protected readonly percent = computed(() => {
+    const progress = this.update.progress();
+    return progress === null ? null : Math.round(progress * 100);
+  });
   protected readonly fontScales = FONT_SCALES;
   protected readonly themes: { value: Theme; label: string }[] = [
     { value: 'system', label: 'Системна' },

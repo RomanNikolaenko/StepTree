@@ -28,3 +28,7 @@ sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio",
 tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread"] }
 dotenvy = "0.15.7"
 uuid = { version = "1.29.3", features = ["v4"] }
+
+[target.'cfg(any(target_os = "macos", windows, target_os = "linux"))'.dependencies]
+tauri-plugin-process = "2"
+tauri-plugin-updater = "2"

@@ -8,11 +8,17 @@ import { FakeRemote } from './sync/fake-remote';
 import { REMOTE_API } from './sync/remote';
 import { SyncService } from './sync/sync.service';
 import { sampleProjects } from './testing/sample-projects';
+import { createFakeUpdater } from './update/fake-updater';
+import { UPDATER, type UpdaterApi } from './update/updater';
 
-/** Повний старт застосунку (як у main.ts) з підставним Supabase і хмарою в пам'яті. */
+/**
+ * Повний старт застосунку (як у main.ts) з підставним Supabase, хмарою в пам'яті й
+ * оновлювачем (за замовчуванням — як у браузері, без оновлень).
+ */
 async function start(
   options: FakeSupabaseOptions = { session: fakeSession() },
   remote = new FakeRemote(),
+  updater: UpdaterApi | null = null,
 ) {
   const fake = createFakeSupabase(options);
   await TestBed.configureTestingModule({
@@ -21,6 +27,7 @@ async function start(
       ...appConfig.providers,
       { provide: SUPABASE, useValue: fake.client },
       { provide: REMOTE_API, useValue: remote },
+      { provide: UPDATER, useValue: updater },
     ],
   }).compileComponents();
   const fixture = TestBed.createComponent(App);
@@ -341,6 +348,56 @@ describe('App', () => {
       expect(document.documentElement.style.getPropertyValue('--font-scale')).toBe('1.3');
       expect(buttonWithText(settings, '130%')!.getAttribute('aria-checked')).toBe('true');
       buttonWithText(settings, '100%')!.click();
+    });
+
+    describe('updates', () => {
+      it('shows an update banner on start and installs from it', async () => {
+        const { api, calls } = createFakeUpdater({ current: '0.1.0', available: '0.2.0' });
+        const { fixture, root } = await start({ session: fakeSession() }, new FakeRemote(), api);
+        await settle(fixture);
+
+        const banner = root.querySelector<HTMLElement>('.update')!;
+        expect(banner.textContent).toContain('0.2.0');
+        buttonWithText(banner, 'Оновити')!.click();
+        await settle(fixture);
+
+        expect(calls.install).toBe(1);
+        expect(calls.relaunch).toBe(1);
+      });
+
+      it('shows no banner when the app is up to date', async () => {
+        const { api } = createFakeUpdater({ available: null });
+        const { fixture, root } = await start({ session: fakeSession() }, new FakeRemote(), api);
+        await settle(fixture);
+
+        expect(root.querySelector('.update')).toBeNull();
+      });
+
+      it('checks for updates from settings', async () => {
+        const { api, calls } = createFakeUpdater({ current: '0.1.0', available: null });
+        const { fixture, root } = await start({ session: fakeSession() }, new FakeRemote(), api);
+        await settle(fixture);
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: ',', ctrlKey: true }));
+        await fixture.whenStable();
+        const settings = root.querySelector<HTMLElement>('[role="dialog"]')!;
+
+        expect(settings.textContent).toContain('0.1.0');
+        buttonWithText(settings, 'Перевірити оновлення')!.click();
+        await settle(fixture);
+
+        expect(calls.check).toBe(2); // при старті й вручну
+        expect(settings.textContent).toContain('Остання версія');
+      });
+
+      it('explains that updates need the desktop app', async () => {
+        const { fixture, root } = await start();
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: ',', ctrlKey: true }));
+        await fixture.whenStable();
+
+        expect(root.querySelector('[role="dialog"]')?.textContent).toContain(
+          'Оновлення доступні в застосунку',
+        );
+      });
     });
   });
 

@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { ProjectsStore } from '../state/projects-store';
 import { DialogService } from '../ui/dialog.service';
+import { UpdateBanner } from '../update/update-banner';
 import { UserMenu } from './user-menu';
 
 /** Ліміт назви проекту в базі (`check` у міграції). */
@@ -8,7 +9,7 @@ const PROJECT_NAME_MAX = 200;
 
 @Component({
   selector: 'app-project-sidebar',
-  imports: [UserMenu],
+  imports: [UpdateBanner, UserMenu],
   templateUrl: './project-sidebar.html',
   styleUrl: './project-sidebar.scss',
   host: { class: 'on-side' },

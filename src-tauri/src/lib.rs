@@ -80,6 +80,13 @@ pub fn run() {
                         .build(),
                 )?;
             }
+            // Оновлення з GitHub Releases (підписані ключем StepTree) і перезапуск після них.
+            #[cfg(desktop)]
+            {
+                app.handle()
+                    .plugin(tauri_plugin_updater::Builder::new().build())?;
+                app.handle().plugin(tauri_plugin_process::init())?;
+            }
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![load_state, save_state])

@@ -10,6 +10,7 @@ import { ProjectsStore } from './state/projects-store';
 import { StepTree } from './steps/step-tree';
 import { SyncService } from './sync/sync.service';
 import { ConfirmDialog } from './ui/confirm-dialog';
+import { UpdateService } from './update/update.service';
 
 @Component({
   imports: [ConfirmDialog, Login, ProjectSidebar, SettingsDialog, StepTree, TitleBar],
@@ -23,10 +24,14 @@ export class App {
   protected readonly store = inject(ProjectsStore);
   private readonly sync = inject(SyncService);
   private readonly settings = inject(SettingsService);
+  private readonly update = inject(UpdateService);
   /** Власний заголовок потрібен лише у вікні Tauri; у браузері (ng serve) його немає. */
   protected readonly isDesktop = isTauri();
 
   constructor() {
+    // Тиха перевірка оновлень під час старту; у браузері нічого не робить.
+    void this.update.init();
+
     // Вхід, вихід або зміна користувача → відкриваємо дані саме цього користувача
     // і синхронізуємо їх; після виходу синхронізація зупиняється до закриття даних.
     effect(() => {
