@@ -27,6 +27,11 @@ export class FakeRemote implements RemoteApi {
   private gate: Promise<void> | null = null;
   private readonly watchers = new Set<() => void>();
 
+  /** Скільки підписок Realtime зараз відкрито. */
+  get watcherCount(): number {
+    return this.watchers.size;
+  }
+
   get requestCount(): number {
     const { upsertProjects, upsertSteps, pullProjects, pullSteps } = this.calls;
     return upsertProjects.length + upsertSteps.length + pullProjects.length + pullSteps.length;

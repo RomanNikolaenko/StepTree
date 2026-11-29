@@ -4,18 +4,28 @@ import { appConfig } from './app.config';
 import { createFakeSupabase, fakeSession, type FakeSupabaseOptions } from './auth/fake-supabase';
 import { SUPABASE } from './auth/supabase';
 import { ProjectsStore } from './state/projects-store';
+import { FakeRemote } from './sync/fake-remote';
+import { REMOTE_API } from './sync/remote';
+import { SyncService } from './sync/sync.service';
 import { sampleProjects } from './testing/sample-projects';
 
-/** Повний старт застосунку (як у main.ts) з підставним Supabase. */
-async function start(options: FakeSupabaseOptions = { session: fakeSession() }) {
+/** Повний старт застосунку (як у main.ts) з підставним Supabase і хмарою в пам'яті. */
+async function start(
+  options: FakeSupabaseOptions = { session: fakeSession() },
+  remote = new FakeRemote(),
+) {
   const fake = createFakeSupabase(options);
   await TestBed.configureTestingModule({
     imports: [App],
-    providers: [...appConfig.providers, { provide: SUPABASE, useValue: fake.client }],
+    providers: [
+      ...appConfig.providers,
+      { provide: SUPABASE, useValue: fake.client },
+      { provide: REMOTE_API, useValue: remote },
+    ],
   }).compileComponents();
   const fixture = TestBed.createComponent(App);
   await fixture.whenStable();
-  return { fixture, fake, root: fixture.nativeElement as HTMLElement };
+  return { fixture, fake, remote, root: fixture.nativeElement as HTMLElement };
 }
 
 /** Чекає, поки завершаться асинхронні дії (вхід, читання стану) і перемалюється DOM. */
@@ -118,6 +128,45 @@ describe('App', () => {
       expect(root.querySelector('.empty h2')?.textContent).toContain('Кроків ще немає');
       expect(root.querySelector('.head__pct')?.textContent?.trim()).toBe('0 / 0 · 0%');
       expect(root.querySelector('.head__title--muted')).not.toBeNull();
+    });
+
+    it('shows the sync state in the sidebar', async () => {
+      const { fixture, remote, root } = await start();
+      await settle(fixture);
+
+      expect(root.querySelector('.foot__sync')?.textContent?.trim()).toBe('Синхронізовано');
+      expect(remote.projects.size).toBe(3);
+    });
+
+    it('shows queued changes while offline', async () => {
+      const { fixture, remote, root } = await start();
+      await settle(fixture);
+      remote.offline = true;
+
+      const store = TestBed.inject(ProjectsStore);
+      store.rename(store.selectedProject()!.steps[0].id, 'Змінено без мережі');
+      await TestBed.inject(SyncService).syncNow();
+      await settle(fixture);
+
+      expect(root.querySelector('.foot__sync')?.textContent?.trim()).toBe(
+        'Офлайн · 1 зміна в черзі',
+      );
+    });
+
+    it('stops syncing on sign out', async () => {
+      const { fixture, remote, root } = await start();
+      await settle(fixture);
+      root.querySelector<HTMLButtonElement>('.foot__out')!.click();
+      await settle(fixture);
+      const requests = remote.requestCount;
+
+      window.dispatchEvent(new Event('focus'));
+      window.dispatchEvent(new Event('online'));
+      await settle(fixture);
+
+      expect(remote.requestCount).toBe(requests);
+      // Підписка Realtime закрита: інакше кожен вхід відкривав би ще один канал.
+      expect(remote.watcherCount).toBe(0);
     });
 
     it('signs out back to the login screen and hides the projects', async () => {

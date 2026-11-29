@@ -1,7 +1,14 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { AuthService } from '../auth/auth.service';
 import { ProjectsStore } from '../state/projects-store';
 import { AutoFocus } from '../steps/auto-focus';
+import { SyncService } from '../sync/sync.service';
+import { changesLabel } from './changes-label';
+
+/** Милозвучність: після голосного — «в черзі» («1 зміна в черзі»), після приголосного — «у». */
+function inQueue(label: string): string {
+  return /[аеєиіїоуюя]$/i.test(label) ? `${label} в черзі` : `${label} у черзі`;
+}
 
 @Component({
   selector: 'app-project-sidebar',
@@ -12,7 +19,23 @@ import { AutoFocus } from '../steps/auto-focus';
 export class ProjectSidebar {
   protected readonly store = inject(ProjectsStore);
   protected readonly auth = inject(AuthService);
+  protected readonly sync = inject(SyncService);
   protected readonly editingId = signal<string | null>(null);
+
+  /** Рядок стану синхронізації внизу сайдбару. */
+  protected readonly syncLabel = computed(() => {
+    const status = this.sync.status();
+    switch (status.state) {
+      case 'syncing':
+        return 'Синхронізація…';
+      case 'offline':
+        return status.pending ? `Офлайн · ${inQueue(changesLabel(status.pending))}` : 'Офлайн';
+      case 'error':
+        return 'Помилка синхронізації';
+      default:
+        return 'Синхронізовано';
+    }
+  });
 
   protected addProject(): void {
     this.editingId.set(this.store.addProject());
