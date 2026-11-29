@@ -50,10 +50,15 @@ git push --follow-tags   # workflow збирає Windows, macOS і Linux і пу
 
 Оновлення підписуються ключем Tauri. Приватний ключ лежить поза репозиторієм
 (`%USERPROFILE%\.tauri\steptree.key`), публічний — у `plugins.updater.pubkey`. Для збірки в CI
-додайте секрети репозиторію (GitHub → Settings → Secrets and variables → Actions):
+додайте секрет репозиторію (GitHub → Settings → Secrets and variables → Actions → New repository
+secret) `TAURI_SIGNING_PRIVATE_KEY` із вмістом файлу `steptree.key`. Скопіювати його можна так:
 
-- `TAURI_SIGNING_PRIVATE_KEY` — вміст файлу `steptree.key`;
-- `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` — порожній рядок (ключ без пароля).
+```powershell
+Get-Content "$env:USERPROFILE\.tauri\steptree.key" -Raw | Set-Clipboard
+```
+
+Ключ без пароля, тож `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` не потрібен (лише якщо згенеруєте ключ
+із паролем).
 
 Якщо приватний ключ загубиться, наявні встановлення не зможуть прийняти наступні оновлення.
 Інсталятори не підписані сертифікатом Windows/Apple, тож система при першому запуску попередить.

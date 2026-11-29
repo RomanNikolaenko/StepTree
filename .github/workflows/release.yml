@@ -3,8 +3,8 @@ name: Release
 # Реліз збирається, коли в репозиторій потрапляє тег версії:
 #   npm version patch      (оновлює версію в package.json і створює тег vX.Y.Z)
 #   git push --follow-tags
-# Потрібні секрети репозиторію: TAURI_SIGNING_PRIVATE_KEY (вміст ключа підпису оновлень)
-# і TAURI_SIGNING_PRIVATE_KEY_PASSWORD (порожній, якщо ключ без пароля).
+# Потрібен секрет репозиторію TAURI_SIGNING_PRIVATE_KEY (вміст ключа підпису оновлень);
+# TAURI_SIGNING_PRIVATE_KEY_PASSWORD — лише якщо ключ має пароль.
 on:
   push:
     tags: ['v*']
