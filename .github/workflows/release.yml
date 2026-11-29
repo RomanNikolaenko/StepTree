@@ -36,6 +36,18 @@ jobs:
             args: ''
     runs-on: ${{ matrix.platform }}
     steps:
+      # Без ключа збірка доходить до кінця й падає лише на підписі оновлень
+      # («Missing comment in secret key»), тож перевіряємо секрет одразу.
+      - name: Check the updater signing key
+        shell: bash
+        env:
+          KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::error title=Немає ключа підпису::Секрет TAURI_SIGNING_PRIVATE_KEY порожній або не заданий. Додайте його в Settings → Secrets and variables → Actions → Secrets (Repository secrets) — вміст файлу steptree.key."
+            exit 1
+          fi
+
       - uses: actions/checkout@v7
 
       - name: Install Tauri system dependencies
