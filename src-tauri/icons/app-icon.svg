@@ -1,0 +1,17 @@
+<!--
+  Джерело іконки застосунку (той самий паросток, що й у src/app/shell/logo.ts).
+  Перегенерувати всі розміри: npx tauri icon src-tauri/icons/app-icon.svg
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#63d886" />
+      <stop offset="1" stop-color="#3fb35f" />
+    </linearGradient>
+  </defs>
+  <g transform="translate(2 2) scale(60)">
+    <path fill="url(#leaf)" d="M8 8.2C8 4.6 10.6 2 14.6 2c0 4-2.6 6.6-6.6 6.2Z" />
+    <path fill="#34a052" d="M8 10.4C8 7.6 6 5.7 2.4 5.7c0 3 2.2 5 5.6 4.7Z" />
+    <path fill="none" stroke="#34a052" stroke-width="1.6" stroke-linecap="round" d="M8 15V7.6" />
+  </g>
+</svg>

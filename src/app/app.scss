@@ -1,0 +1,29 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.body {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 186px minmax(0, 1fr);
+  min-height: 0;
+}
+
+app-project-sidebar {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 10px 8px;
+  border-right: 1px solid var(--line);
+  background: var(--side);
+}
+
+app-step-tree {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}

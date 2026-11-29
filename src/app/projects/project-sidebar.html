@@ -1,0 +1,58 @@
+<header class="head">
+  <span class="head__title">ПРОЕКТИ</span>
+  <button class="plus" type="button" title="Новий проект" (click)="addProject()">+</button>
+</header>
+
+<nav class="list">
+  @for (project of store.projects(); track project.id) {
+    @let progress = store.progressOfProject(project);
+    <div
+      class="card"
+      [class.card--on]="project.id === store.selectedProjectId()"
+      (click)="store.selectProject(project.id)"
+    >
+      <div class="card__name">
+        @if (editingId() === project.id) {
+          <input
+            class="card__input"
+            appAutoFocus
+            aria-label="Назва проекту"
+            [value]="project.name"
+            (click)="$event.stopPropagation()"
+            (blur)="commit(project.id, $any($event.target).value)"
+            (keydown)="onKey($event, project.id)"
+          />
+        } @else {
+          <span
+            class="card__text"
+            title="Подвійний клік — перейменувати"
+            (dblclick)="editingId.set(project.id)"
+            >{{ project.name }}</span
+          >
+          <button
+            class="card__del"
+            type="button"
+            title="Видалити проект"
+            (click)="deleteProject($event, project.id, project.name)"
+          >
+            ✕
+          </button>
+        }
+      </div>
+      <div class="track"><span [style.width.%]="progress.percent"></span></div>
+      <div class="card__meta">
+        {{ progress.done }} / {{ progress.total }} кроків · {{ progress.percent }}%
+      </div>
+    </div>
+  } @empty {
+    <p class="list__empty">Проектів ще немає</p>
+  }
+</nav>
+
+<footer class="foot">
+  <div class="foot__user">
+    <span class="foot__email" [title]="auth.email()">{{ auth.email() }}</span>
+    <button class="foot__out" type="button" (click)="signOut()">Вийти</button>
+  </div>
+  <div class="foot__note">Дані зберігаються локально</div>
+</footer>

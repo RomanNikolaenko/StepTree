@@ -1,0 +1,147 @@
+@let project = store.selectedProject();
+
+@if (project) {
+  @let progress = store.progress();
+
+  <header class="head">
+    <div class="head__row">
+      @if (editingProjectName()) {
+        <input
+          class="head__input"
+          appAutoFocus
+          aria-label="Назва проекту"
+          [value]="project.name"
+          (blur)="commitProjectName($any($event.target).value)"
+          (keydown.enter)="commitProjectName($any($event.target).value)"
+          (keydown.escape)="editingProjectName.set(false)"
+        />
+      } @else {
+        <h1
+          class="head__title"
+          [class.head__title--muted]="!project.steps.length"
+          title="Подвійний клік — перейменувати"
+          (dblclick)="editingProjectName.set(true)"
+        >
+          {{ project.name }}
+        </h1>
+      }
+      <span class="head__pct"
+        >{{ progress.done }} / {{ progress.total }} · {{ progress.percent }}%</span
+      >
+      @if (store.hasBranches()) {
+        <button class="btn" type="button" (click)="store.setAllCollapsed(store.anyExpanded())">
+          {{ store.anyExpanded() ? 'Згорнути все' : 'Розгорнути все' }}
+        </button>
+      }
+      <button class="btn btn--primary" type="button" (click)="addRootStep()">+ Крок</button>
+    </div>
+    <div class="track"><span [style.width.%]="progress.percent"></span></div>
+  </header>
+
+  @if (rows().length) {
+    <div class="tree">
+      @for (row of rows(); track row.step.id) {
+        @let editing = editingId() === row.step.id;
+        <div
+          class="row"
+          [class.row--top]="row.depth === 0"
+          [class.row--done]="row.step.done"
+          [class.row--edit]="editing"
+          [style.--depth]="row.depth"
+        >
+          @if (row.hasChildren) {
+            <button
+              class="chev"
+              type="button"
+              [attr.aria-expanded]="!row.step.collapsed"
+              [title]="row.step.collapsed ? 'Розгорнути' : 'Згорнути'"
+              (click)="store.toggleCollapsed(row.step.id)"
+            >
+              {{ row.step.collapsed ? '▶' : '▼' }}
+            </button>
+          } @else {
+            <span class="chev chev--off"></span>
+          }
+
+          <input
+            class="check"
+            type="checkbox"
+            [checked]="row.step.done"
+            [indeterminate]="row.partial"
+            [attr.aria-label]="'Крок ' + row.number + ': ' + row.step.title"
+            (change)="store.toggleDone(row.step.id)"
+          />
+
+          <span class="num">{{ row.number }}</span>
+
+          @if (editing) {
+            <input
+              #stepInput
+              class="row__input"
+              [attr.data-step-id]="row.step.id"
+              [value]="row.step.title"
+              placeholder="Опишіть крок…"
+              (blur)="onBlur(row.step.id, $any($event.target).value)"
+              (keydown)="onKey($event, row.step.id)"
+            />
+          } @else {
+            <span
+              class="ttl"
+              title="Подвійний клік — редагувати"
+              (dblclick)="editingId.set(row.step.id)"
+              >{{ row.step.title || 'Без назви' }}</span
+            >
+            @if (row.hasChildren) {
+              <span class="tag">{{ row.doneLeaves }}/{{ row.totalLeaves }}</span>
+            }
+            <span class="acts">
+              <button type="button" title="Додати підкрок" (click)="addChild(row.step.id)">
+                +
+              </button>
+              <button type="button" title="Редагувати" (click)="editingId.set(row.step.id)">
+                ✎
+              </button>
+              <button class="acts__del" type="button" title="Видалити" (click)="remove(row)">
+                ✕
+              </button>
+            </span>
+          }
+        </div>
+      }
+    </div>
+
+    @if (editingId()) {
+      <div class="hint">
+        <span><kbd>Enter</kbd> наступний крок того ж рівня</span>
+        <span><kbd>Tab</kbd> зробити підкроком</span>
+        <span><kbd>Shift</kbd>+<kbd>Tab</kbd> підняти рівень</span>
+        <span><kbd>Esc</kbd> завершити</span>
+      </div>
+    }
+  } @else {
+    <div class="empty">
+      <div>
+        <div class="empty__ico">☑</div>
+        <h2>Кроків ще немає</h2>
+        <p>
+          Опишіть розробку крок за кроком: 1, 1.1, 1.1.1. Кожен крок — чекбокс, який можна позначити
+          виконаним.
+        </p>
+        <button class="btn btn--primary" type="button" (click)="addRootStep()">
+          + Перший крок
+        </button>
+      </div>
+    </div>
+  }
+} @else {
+  <div class="empty">
+    <div>
+      <div class="empty__ico">☑</div>
+      <h2>Немає жодного проекту</h2>
+      <p>Створіть проект, щоб описати в ньому процес розробки.</p>
+      <button class="btn btn--primary" type="button" (click)="store.addProject()">
+        + Новий проект
+      </button>
+    </div>
+  </div>
+}

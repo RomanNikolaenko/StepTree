@@ -1,0 +1,62 @@
+<form class="card" novalidate (submit)="submit($event)">
+  <app-logo class="logo" [size]="26" />
+
+  <h1>{{ isSignUp() ? 'Новий акаунт' : 'Вхід' }}</h1>
+  <p class="sub">
+    {{
+      isSignUp()
+        ? 'Після реєстрації на пошту прийде лист для підтвердження.'
+        : 'Увійдіть, щоб побачити свої проекти.'
+    }}
+  </p>
+
+  @if (sentTo()) {
+    <p class="note">
+      Ми надіслали лист на <b>{{ sentTo() }}</b>. Перейдіть за посиланням у ньому, а потім увійдіть.
+    </p>
+  }
+
+  <label class="field">
+    <span>Пошта</span>
+    <input
+      name="email"
+      type="email"
+      autocomplete="email"
+      [value]="email()"
+      (input)="email.set($any($event.target).value)"
+    />
+  </label>
+
+  <label class="field">
+    <span>Пароль</span>
+    <input
+      name="password"
+      type="password"
+      [attr.autocomplete]="isSignUp() ? 'new-password' : 'current-password'"
+      [value]="password()"
+      (input)="password.set($any($event.target).value)"
+    />
+  </label>
+
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  <button class="btn btn--primary submit" type="submit" [disabled]="busy()">
+    @if (busy()) {
+      Зачекайте…
+    } @else {
+      {{ isSignUp() ? 'Створити акаунт' : 'Увійти' }}
+    }
+  </button>
+
+  <p class="switch">
+    @if (isSignUp()) {
+      Вже є акаунт?
+      <button class="link" type="button" (click)="switchMode('signIn')">Увійти</button>
+    } @else {
+      Немає акаунта?
+      <button class="link" type="button" (click)="switchMode('signUp')">Зареєструватися</button>
+    }
+  </p>
+</form>

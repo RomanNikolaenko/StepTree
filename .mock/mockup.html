@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <title>StepTree — макет</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; background: transparent; }
+      body {
+        font-family: 'Inter Variable', Inter, system-ui, 'Segoe UI', Roboto, sans-serif;
+        color: var(--foreground, #e7e9ee);
+        -webkit-font-smoothing: antialiased;
+      }
+      .deck { display: flex; flex-direction: column; gap: 26px; }
+      .cap {
+        display: flex; align-items: baseline; gap: 8px;
+        font-size: 12px; letter-spacing: 0.02em; margin: 0 0 8px;
+        color: var(--muted-foreground, #9aa1ad);
+      }
+      .cap b { font-size: 13px; color: var(--foreground, #e7e9ee); font-weight: 600; }
+      .cap i { font-style: normal; opacity: 0.72; }
+
+      /* ---------- Вікно застосунку ---------- */
+      .win {
+        --bg: #f7f8fa;
+        --panel: #ffffff;
+        --side: #eff1f5;
+        --text: #15181f;
+        --muted: #71798a;
+        --line: #e4e7ec;
+        --line2: #cfd4dd;
+        --accent: #5b5bd6;
+        --accent-soft: #ececfb;
+        background: var(--bg);
+        color: var(--text);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06), 0 14px 34px rgba(0, 0, 0, 0.3);
+        font-size: 13px;
+      }
+      .win--dark {
+        --bg: #16181d;
+        --panel: #1c1f26;
+        --side: #13151a;
+        --text: #e8eaf0;
+        --muted: #8b93a3;
+        --line: #272b34;
+        --line2: #3a404d;
+        --accent: #8d8df0;
+        --accent-soft: #24253a;
+      }
+
+      .bar {
+        height: 34px; display: flex; align-items: center; gap: 8px;
+        padding: 0 4px 0 12px; background: var(--side);
+        border-bottom: 1px solid var(--line);
+      }
+      .bar__t { font-size: 11.5px; font-weight: 600; letter-spacing: 0.04em; color: var(--muted); }
+      .bar__sp { flex: 1; }
+      .bar__btn {
+        width: 30px; height: 26px; display: grid; place-items: center;
+        color: var(--muted); font-size: 11px; border-radius: 5px;
+      }
+      .bar__btn--x:hover { background: #e81123; color: #fff; }
+
+      .body { display: grid; grid-template-columns: 186px 1fr; min-height: 300px; }
+
+      /* ---------- Сайдбар проектів ---------- */
+      .side {
+        background: var(--side); border-right: 1px solid var(--line);
+        display: flex; flex-direction: column; padding: 10px 8px;
+      }
+      .side__head { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 10px; }
+      .side__title { font-size: 11px; font-weight: 700; letter-spacing: 0.09em; color: var(--muted); }
+      .plus {
+        width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center;
+        border: 1px solid var(--line2); color: var(--muted); font-size: 14px; line-height: 1;
+        background: var(--panel);
+      }
+      .card {
+        padding: 8px 9px 9px; border-radius: 9px; margin-bottom: 4px;
+        border: 1px solid transparent; cursor: default;
+      }
+      .card--on { background: var(--panel); border-color: var(--line2); box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+      .card__n { font-weight: 600; font-size: 12.5px; display: flex; justify-content: space-between; gap: 6px; }
+      .card__n em { font-style: normal; font-weight: 500; color: var(--muted); font-size: 11px; }
+      .track { height: 4px; border-radius: 99px; background: var(--line2); margin: 7px 0 5px; overflow: hidden; }
+      .track > span { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
+      .card__m { font-size: 10.5px; color: var(--muted); }
+      .side__foot { margin-top: auto; padding: 8px 4px 2px; font-size: 10px; color: var(--muted); opacity: 0.8; }
+
+      /* ---------- Головна панель ---------- */
+      .main { display: flex; flex-direction: column; min-width: 0; }
+      .head { padding: 14px 18px 12px; border-bottom: 1px solid var(--line); background: var(--panel); }
+      .head__row { display: flex; align-items: center; gap: 10px; }
+      .head__h { font-size: 17px; font-weight: 650; letter-spacing: -0.01em; margin: 0; }
+      .pct { font-size: 12px; color: var(--muted); margin-left: auto; white-space: nowrap; }
+      .btn {
+        font-size: 12px; font-weight: 550; padding: 5px 10px; border-radius: 7px;
+        border: 1px solid var(--line2); background: var(--panel); color: var(--text);
+      }
+      .btn--p { background: var(--accent); border-color: var(--accent); color: #fff; }
+      .head .track { margin: 10px 0 0; }
+
+      .tree { padding: 8px 10px 14px; display: flex; flex-direction: column; }
+
+      .row {
+        display: flex; align-items: center; gap: 8px;
+        padding: 5px 8px; border-radius: 7px; position: relative;
+      }
+      .row--hover { background: var(--accent-soft); }
+      .row--edit { background: var(--panel); box-shadow: 0 0 0 1.5px var(--accent); }
+
+      .chev { width: 14px; text-align: center; color: var(--muted); font-size: 9px; flex: none; }
+      .chev--off { visibility: hidden; }
+
+      .cb { width: 16px; height: 16px; border-radius: 5px; border: 1.5px solid var(--line2); flex: none; position: relative; background: var(--panel); }
+      .cb--done { background: var(--accent); border-color: var(--accent); }
+      .cb--done::after {
+        content: ''; position: absolute; left: 4px; top: 3.5px; width: 5px; height: 8px;
+        border: 1.8px solid #fff; border-top: 0; border-left: 0; transform: rotate(40deg);
+      }
+      .cb--part { border-color: var(--accent); background: var(--accent-soft); }
+      .cb--part::after {
+        content: ''; position: absolute; left: 3px; top: 6px; width: 7px; height: 2px;
+        border-radius: 2px; background: var(--accent);
+      }
+
+      .num {
+        font-variant-numeric: tabular-nums; font-size: 11.5px; color: var(--muted);
+        min-width: 30px; flex: none; letter-spacing: 0.01em;
+      }
+      .ttl { font-size: 13px; line-height: 1.35; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .row--done .ttl { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line2); }
+      .row--l1 .ttl { font-weight: 600; }
+      .tag {
+        margin-left: 6px; font-size: 10px; color: var(--muted); border: 1px solid var(--line);
+        border-radius: 99px; padding: 1px 6px; flex: none; font-variant-numeric: tabular-nums;
+      }
+      .acts { margin-left: auto; display: flex; gap: 4px; flex: none; }
+      .acts span {
+        width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center;
+        font-size: 12px; color: var(--muted); border: 1px solid var(--line2); background: var(--panel);
+      }
+      .inp {
+        flex: 1; min-width: 0; font: inherit; font-size: 13px; color: var(--text);
+        border: 0; outline: 0; background: transparent; position: relative;
+      }
+      .caret { display: inline-block; width: 1.5px; height: 14px; background: var(--accent); vertical-align: -2px; margin-left: 1px; }
+
+      /* Відступи рівнів + напрямні лінії */
+      .in1 { padding-left: 0; }
+      .in2 { padding-left: 26px; }
+      .in3 { padding-left: 52px; }
+      .lvl { position: relative; }
+      .lvl::before, .lvl::after { content: ''; position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); }
+      .in2.lvl::before { left: 16px; }
+      .in3.lvl::before { left: 16px; }
+      .in3.lvl::after { left: 42px; }
+
+      .hint {
+        margin: 6px 10px 0; padding: 8px 10px; border-radius: 8px;
+        background: var(--side); border: 1px solid var(--line);
+        font-size: 11px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 14px;
+      }
+      kbd {
+        font: inherit; font-size: 10.5px; padding: 1px 5px; border-radius: 4px;
+        border: 1px solid var(--line2); background: var(--panel); color: var(--text);
+      }
+
+      /* ---------- Порожній стан ---------- */
+      .empty { flex: 1; display: grid; place-items: center; text-align: center; padding: 34px 20px; }
+      .empty__ico {
+        width: 40px; height: 40px; border-radius: 11px; border: 1.5px dashed var(--line2);
+        display: grid; place-items: center; margin: 0 auto 12px; color: var(--muted);
+      }
+      .empty h4 { margin: 0 0 5px; font-size: 14px; font-weight: 600; }
+      .empty p { margin: 0 0 14px; font-size: 12px; color: var(--muted); max-width: 290px; }
+
+      /* ---------- Легенда ---------- */
+      .legend {
+        display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+        padding: 16px; border-radius: 12px;
+        background: var(--card, rgba(255, 255, 255, 0.04));
+        border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
+      }
+      .legend .win { box-shadow: none; }
+      .lg { display: flex; gap: 9px; align-items: flex-start; font-size: 11.5px; line-height: 1.45; }
+      .lg b { display: block; font-size: 12px; margin-bottom: 1px; }
+      .lg span.t { color: var(--muted-foreground, #9aa1ad); }
+      .lgbox {
+        --panel: transparent; --line2: #6a7383; --accent: #8d8df0; --accent-soft: rgba(141,141,240,0.18);
+        margin-top: 2px; flex: none;
+      }
+      @media (max-width: 560px) {
+        .body { grid-template-columns: 1fr; }
+        .side { display: none; }
+        .legend { grid-template-columns: 1fr; }
+        .in2 { padding-left: 18px; }
+        .in3 { padding-left: 36px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="deck">
+      <!-- 1 ─────────────────────────── Головний екран -->
+      <figure style="margin: 0">
+        <figcaption class="cap"><b>1 · Головний екран</b> <i>проекти ліворуч, процес розробки праворуч</i></figcaption>
+        <div class="win">
+          <div class="bar">
+            <span class="bar__t">STEPTREE</span>
+            <span class="bar__sp"></span>
+            <span class="bar__btn">—</span><span class="bar__btn">▢</span><span class="bar__btn bar__btn--x">✕</span>
+          </div>
+          <div class="body">
+            <aside class="side">
+              <div class="side__head"><span class="side__title">ПРОЕКТИ</span><span class="plus">+</span></div>
+              <div class="card card--on">
+                <div class="card__n">StepTree</div>
+                <div class="track"><span style="width: 58%"></span></div>
+                <div class="card__m">7 / 12 кроків · 58%</div>
+              </div>
+              <div class="card">
+                <div class="card__n">Лендінг студії</div>
+                <div class="track"><span style="width: 100%"></span></div>
+                <div class="card__m">9 / 9 кроків · 100%</div>
+              </div>
+              <div class="card">
+                <div class="card__n">Мобільний клієнт</div>
+                <div class="track"><span style="width: 12%"></span></div>
+                <div class="card__m">2 / 16 кроків · 12%</div>
+              </div>
+              <div class="side__foot">Дані зберігаються локально</div>
+            </aside>
+            <main class="main">
+              <div class="head">
+                <div class="head__row">
+                  <h3 class="head__h">StepTree</h3>
+                  <span class="pct">7 / 12 · 58%</span>
+                  <button class="btn btn--p">+ Крок</button>
+                </div>
+                <div class="track"><span style="width: 58%"></span></div>
+              </div>
+              <div class="tree">
+                <div class="row row--l1 row--done">
+                  <span class="chev">▼</span><span class="cb cb--done"></span>
+                  <span class="num">1</span><span class="ttl">Підготовка</span><span class="tag">3/3</span>
+                </div>
+                <div class="row row--done in2 lvl">
+                  <span class="chev chev--off">▼</span><span class="cb cb--done"></span>
+                  <span class="num">1.1</span><span class="ttl">Створити репозиторій</span>
+                </div>
+                <div class="row row--done in2 lvl">
+                  <span class="chev chev--off">▼</span><span class="cb cb--done"></span>
+                  <span class="num">1.2</span><span class="ttl">Scaffold Tauri 2 + Angular</span>
+                </div>
+                <div class="row row--done in2 lvl">
+                  <span class="chev chev--off">▼</span><span class="cb cb--done"></span>
+                  <span class="num">1.3</span><span class="ttl">Налаштувати CI</span>
+                </div>
+
+                <div class="row row--l1">
+                  <span class="chev">▼</span><span class="cb cb--part"></span>
+                  <span class="num">2</span><span class="ttl">Модель даних</span><span class="tag">1/3</span>
+                </div>
+                <div class="row row--done in2 lvl">
+                  <span class="chev chev--off">▼</span><span class="cb cb--done"></span>
+                  <span class="num">2.1</span><span class="ttl">Схема проектів і кроків</span>
+                </div>
+                <div class="row in2 lvl">
+                  <span class="chev chev--off">▼</span><span class="cb"></span>
+                  <span class="num">2.2</span><span class="ttl">Міграції PostgreSQL</span>
+                </div>
+                <div class="row in2 lvl">
+                  <span class="chev chev--off">▼</span><span class="cb"></span>
+                  <span class="num">2.3</span><span class="ttl">Запити через SQLx</span>
+                </div>
+
+                <div class="row row--l1">
+                  <span class="chev">▼</span><span class="cb cb--part"></span>
+                  <span class="num">3</span><span class="ttl">Інтерфейс</span><span class="tag">3/5</span>
+                </div>
+                <div class="row row--done in2 lvl">
+                  <span class="chev chev--off">▼</span><span class="cb cb--done"></span>
+                  <span class="num">3.1</span><span class="ttl">Список проектів</span>
+                </div>
+                <div class="row in2 lvl row--hover">
+                  <span class="chev">▼</span><span class="cb cb--part"></span>
+                  <span class="num">3.2</span><span class="ttl">Дерево кроків</span><span class="tag">2/3</span>
+                  <span class="acts"><span>+</span><span>✎</span><span>✕</span></span>
+                </div>
+                <div class="row row--done in3 lvl">
+                  <span class="chev chev--off">▼</span><span class="cb cb--done"></span>
+                  <span class="num">3.2.1</span><span class="ttl">Чекбокси з каскадом</span>
+                </div>
+                <div class="row row--done in3 lvl">
+                  <span class="chev chev--off">▼</span><span class="cb cb--done"></span>
+                  <span class="num">3.2.2</span><span class="ttl">Нумерація 1 / 1.1 / 1.1.1</span>
+                </div>
+                <div class="row in3 lvl">
+                  <span class="chev chev--off">▼</span><span class="cb"></span>
+                  <span class="num">3.2.3</span><span class="ttl">Згортання гілок</span>
+                </div>
+                <div class="row in2 lvl">
+                  <span class="chev chev--off">▼</span><span class="cb"></span>
+                  <span class="num">3.3</span><span class="ttl">Гарячі клавіші</span>
+                </div>
+              </div>
+            </main>
+          </div>
+        </div>
+      </figure>
+
+      <!-- 2 ─────────────────────────── Введення кроків -->
+      <figure style="margin: 0">
+        <figcaption class="cap"><b>2 · Опис процесу з клавіатури</b> <i>Enter — наступний крок, Tab — зробити підкроком</i></figcaption>
+        <div class="win">
+          <div class="bar">
+            <span class="bar__t">STEPTREE</span><span class="bar__sp"></span>
+            <span class="bar__btn">—</span><span class="bar__btn">▢</span><span class="bar__btn bar__btn--x">✕</span>
+          </div>
+          <div class="body" style="min-height: 232px">
+            <aside class="side">
+              <div class="side__head"><span class="side__title">ПРОЕКТИ</span><span class="plus">+</span></div>
+              <div class="card card--on">
+                <div class="card__n">Мобільний клієнт</div>
+                <div class="track"><span style="width: 12%"></span></div>
+                <div class="card__m">2 / 16 кроків · 12%</div>
+              </div>
+              <div class="card">
+                <div class="card__n">StepTree</div>
+                <div class="track"><span style="width: 58%"></span></div>
+                <div class="card__m">7 / 12 кроків · 58%</div>
+              </div>
+              <div class="side__foot">Дані зберігаються локально</div>
+            </aside>
+            <main class="main">
+              <div class="head">
+                <div class="head__row">
+                  <h3 class="head__h">Мобільний клієнт</h3>
+                  <span class="pct">2 / 16 · 12%</span>
+                  <button class="btn btn--p">+ Крок</button>
+                </div>
+                <div class="track"><span style="width: 12%"></span></div>
+              </div>
+              <div class="tree">
+                <div class="row row--l1">
+                  <span class="chev">▼</span><span class="cb cb--part"></span>
+                  <span class="num">1</span><span class="ttl">Дослідження</span><span class="tag">2/4</span>
+                </div>
+                <div class="row row--done in2 lvl">
+                  <span class="chev chev--off">▼</span><span class="cb cb--done"></span>
+                  <span class="num">1.1</span><span class="ttl">Інтервʼю з користувачами</span>
+                </div>
+                <div class="row row--done in2 lvl">
+                  <span class="chev chev--off">▼</span><span class="cb cb--done"></span>
+                  <span class="num">1.2</span><span class="ttl">Аналіз конкурентів</span>
+                </div>
+                <div class="row in2 lvl">
+                  <span class="chev chev--off">▼</span><span class="cb"></span>
+                  <span class="num">1.3</span><span class="ttl">Сценарії використання</span>
+                </div>
+                <div class="row row--edit in3 lvl">
+                  <span class="chev chev--off">▼</span><span class="cb"></span>
+                  <span class="num">1.3.1</span>
+                  <span class="inp">Профіль і налаштування<span class="caret"></span></span>
+                </div>
+              </div>
+              <div class="hint">
+                <span><kbd>Enter</kbd> наступний крок того ж рівня</span>
+                <span><kbd>Tab</kbd> зробити підкроком</span>
+                <span><kbd>Shift</kbd>+<kbd>Tab</kbd> підняти рівень</span>
+                <span><kbd>Esc</kbd> завершити</span>
+              </div>
+            </main>
+          </div>
+        </div>
+      </figure>
+
+      <!-- 3 ─────────────────────────── Новий проект -->
+      <figure style="margin: 0">
+        <figcaption class="cap"><b>3 · Новий проект</b> <i>порожній стан: один крок — і процес почався</i></figcaption>
+        <div class="win">
+          <div class="bar">
+            <span class="bar__t">STEPTREE</span><span class="bar__sp"></span>
+            <span class="bar__btn">—</span><span class="bar__btn">▢</span><span class="bar__btn bar__btn--x">✕</span>
+          </div>
+          <div class="body" style="min-height: 210px">
+            <aside class="side">
+              <div class="side__head"><span class="side__title">ПРОЕКТИ</span><span class="plus">+</span></div>
+              <div class="card card--on">
+                <div class="card__n" style="color: var(--accent)">Новий проект<span class="caret"></span></div>
+                <div class="track"><span style="width: 0"></span></div>
+                <div class="card__m">0 / 0 кроків · 0%</div>
+              </div>
+              <div class="card">
+                <div class="card__n">StepTree</div>
+                <div class="track"><span style="width: 58%"></span></div>
+                <div class="card__m">7 / 12 кроків · 58%</div>
+              </div>
+              <div class="side__foot">Дані зберігаються локально</div>
+            </aside>
+            <main class="main">
+              <div class="head">
+                <div class="head__row">
+                  <h3 class="head__h" style="color: var(--muted)">Новий проект</h3>
+                  <span class="pct">0 / 0 · 0%</span>
+                  <button class="btn btn--p">+ Крок</button>
+                </div>
+                <div class="track"><span style="width: 0"></span></div>
+              </div>
+              <div class="empty">
+                <div>
+                  <div class="empty__ico">☑</div>
+                  <h4>Кроків ще немає</h4>
+                  <p>Опишіть розробку крок за кроком: 1, 1.1, 1.1.1. Кожен крок — чекбокс, який можна позначити виконаним.</p>
+                  <button class="btn btn--p">+ Перший крок</button>
+                </div>
+              </div>
+            </main>
+          </div>
+        </div>
+      </figure>
+
+      <!-- 4 ─────────────────────────── Темна тема + згорнуті гілки -->
+      <figure style="margin: 0">
+        <figcaption class="cap"><b>4 · Темна тема, згорнуті гілки</b> <i>великий процес видно одним екраном</i></figcaption>
+        <div class="win win--dark">
+          <div class="bar">
+            <span class="bar__t">STEPTREE</span><span class="bar__sp"></span>
+            <span class="bar__btn">—</span><span class="bar__btn">▢</span><span class="bar__btn bar__btn--x">✕</span>
+          </div>
+          <div class="body" style="min-height: 236px">
+            <aside class="side">
+              <div class="side__head"><span class="side__title">ПРОЕКТИ</span><span class="plus">+</span></div>
+              <div class="card card--on">
+                <div class="card__n">StepTree</div>
+                <div class="track"><span style="width: 58%"></span></div>
+                <div class="card__m">7 / 12 кроків · 58%</div>
+              </div>
+              <div class="card">
+                <div class="card__n">Лендінг студії</div>
+                <div class="track"><span style="width: 100%"></span></div>
+                <div class="card__m">9 / 9 кроків · 100%</div>
+              </div>
+              <div class="side__foot">Дані зберігаються локально</div>
+            </aside>
+            <main class="main">
+              <div class="head">
+                <div class="head__row">
+                  <h3 class="head__h">StepTree</h3>
+                  <span class="pct">7 / 12 · 58%</span>
+                  <button class="btn">Згорнути все</button>
+                  <button class="btn btn--p">+ Крок</button>
+                </div>
+                <div class="track"><span style="width: 58%"></span></div>
+              </div>
+              <div class="tree">
+                <div class="row row--l1 row--done">
+                  <span class="chev">▶</span><span class="cb cb--done"></span>
+                  <span class="num">1</span><span class="ttl">Підготовка</span><span class="tag">3/3</span>
+                </div>
+                <div class="row row--l1">
+                  <span class="chev">▶</span><span class="cb cb--part"></span>
+                  <span class="num">2</span><span class="ttl">Модель даних</span><span class="tag">1/3</span>
+                </div>
+                <div class="row row--l1">
+                  <span class="chev">▼</span><span class="cb cb--part"></span>
+                  <span class="num">3</span><span class="ttl">Інтерфейс</span><span class="tag">3/5</span>
+                </div>
+                <div class="row row--done in2 lvl">
+                  <span class="chev chev--off">▼</span><span class="cb cb--done"></span>
+                  <span class="num">3.1</span><span class="ttl">Список проектів</span>
+                </div>
+                <div class="row in2 lvl">
+                  <span class="chev">▶</span><span class="cb cb--part"></span>
+                  <span class="num">3.2</span><span class="ttl">Дерево кроків</span><span class="tag">2/3</span>
+                </div>
+                <div class="row in2 lvl">
+                  <span class="chev chev--off">▼</span><span class="cb"></span>
+                  <span class="num">3.3</span><span class="ttl">Гарячі клавіші</span>
+                </div>
+                <div class="row row--l1">
+                  <span class="chev">▶</span><span class="cb"></span>
+                  <span class="num">4</span><span class="ttl">Випуск</span><span class="tag">0/2</span>
+                </div>
+              </div>
+            </main>
+          </div>
+        </div>
+      </figure>
+
+      <!-- Легенда -->
+      <div class="legend">
+        <div class="lg">
+          <span class="cb cb--done lgbox"></span>
+          <span><b>Виконано</b><span class="t">Крок позначений; батьківський крок стає виконаним сам, коли всі підкроки закриті.</span></span>
+        </div>
+        <div class="lg">
+          <span class="cb cb--part lgbox"></span>
+          <span><b>Частково</b><span class="t">Частина підкроків готова — видно в бейджі 2/3 і в загальному відсотку.</span></span>
+        </div>
+        <div class="lg">
+          <span class="cb lgbox"></span>
+          <span><b>Не почато</b><span class="t">Клік по чекбоксу батька позначає всю гілку одразу.</span></span>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
