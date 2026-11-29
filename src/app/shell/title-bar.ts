@@ -33,7 +33,7 @@ import { Logo } from './logo';
     .logo {
       --logo-green: var(--side-accent);
 
-      font-size: 12px;
+      font-size: calc(12px * var(--font-scale));
       pointer-events: none;
     }
 
@@ -52,7 +52,7 @@ import { Logo } from './logo';
       border-radius: 5px;
       background: transparent;
       color: var(--muted);
-      font-size: 11px;
+      font-size: calc(11px * var(--font-scale));
       cursor: pointer;
 
       &:hover {

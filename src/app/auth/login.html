@@ -1,18 +1,19 @@
+@let current = mode();
+
 <form class="card" novalidate (submit)="submit($event)">
   <app-logo class="logo" [size]="26" />
 
-  <h1>{{ isSignUp() ? 'Новий акаунт' : 'Вхід' }}</h1>
-  <p class="sub">
-    {{
-      isSignUp()
-        ? 'Після реєстрації на пошту прийде лист для підтвердження.'
-        : 'Увійдіть, щоб побачити свої проекти.'
-    }}
-  </p>
+  <h1>{{ copy().title }}</h1>
+  <p class="sub">{{ copy().subtitle }}</p>
 
   @if (sentTo()) {
     <p class="note">
       Ми надіслали лист на <b>{{ sentTo() }}</b>. Перейдіть за посиланням у ньому, а потім увійдіть.
+    </p>
+  }
+  @if (current === 'resetVerify') {
+    <p class="note">
+      Ми надіслали код на <b>{{ email() }}</b>. Якщо листа немає, перевірте спам.
     </p>
   }
 
@@ -22,21 +23,46 @@
       name="email"
       type="email"
       autocomplete="email"
+      [readOnly]="current === 'resetVerify'"
       [value]="email()"
       (input)="email.set($any($event.target).value)"
     />
   </label>
 
-  <label class="field">
-    <span>Пароль</span>
-    <input
-      name="password"
-      type="password"
-      [attr.autocomplete]="isSignUp() ? 'new-password' : 'current-password'"
-      [value]="password()"
-      (input)="password.set($any($event.target).value)"
-    />
-  </label>
+  @if (current === 'resetVerify') {
+    <label class="field">
+      <span>Код із листа</span>
+      <input
+        name="code"
+        type="text"
+        inputmode="numeric"
+        autocomplete="one-time-code"
+        maxlength="10"
+        [value]="code()"
+        (input)="code.set($any($event.target).value)"
+      />
+    </label>
+  }
+
+  @if (needsPassword()) {
+    <label class="field">
+      <span class="field__row">
+        <span>{{ current === 'resetVerify' ? 'Новий пароль' : 'Пароль' }}</span>
+        @if (current === 'signIn') {
+          <button class="link link--small" type="button" (click)="switchMode('resetRequest')">
+            Забули пароль?
+          </button>
+        }
+      </span>
+      <input
+        name="password"
+        type="password"
+        [attr.autocomplete]="current === 'signIn' ? 'current-password' : 'new-password'"
+        [value]="password()"
+        (input)="password.set($any($event.target).value)"
+      />
+    </label>
+  }
 
   @if (error()) {
     <p class="error" role="alert">{{ error() }}</p>
@@ -46,17 +72,34 @@
     @if (busy()) {
       Зачекайте…
     } @else {
-      {{ isSignUp() ? 'Створити акаунт' : 'Увійти' }}
+      {{ copy().submit }}
     }
   </button>
 
   <p class="switch">
-    @if (isSignUp()) {
-      Вже є акаунт?
-      <button class="link" type="button" (click)="switchMode('signIn')">Увійти</button>
-    } @else {
-      Немає акаунта?
-      <button class="link" type="button" (click)="switchMode('signUp')">Зареєструватися</button>
+    @switch (current) {
+      @case ('signIn') {
+        Немає акаунта?
+        <button class="link" type="button" (click)="switchMode('signUp')">Зареєструватися</button>
+      }
+      @case ('signUp') {
+        Вже є акаунт?
+        <button class="link" type="button" (click)="switchMode('signIn')">Увійти</button>
+      }
+      @case ('resetVerify') {
+        <button class="link" type="button" [disabled]="busy()" (click)="resendCode()">
+          Надіслати код ще раз
+        </button>
+        ·
+        <button class="link" type="button" (click)="switchMode('signIn')">
+          Повернутися до входу
+        </button>
+      }
+      @default {
+        <button class="link" type="button" (click)="switchMode('signIn')">
+          Повернутися до входу
+        </button>
+      }
     }
   </p>
 </form>

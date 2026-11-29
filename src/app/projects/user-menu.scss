@@ -36,8 +36,11 @@
   border-radius: 50%;
   background: var(--accent);
   color: var(--side);
-  font-size: 13px;
+  font-size: calc(13px * var(--font-scale));
   font-weight: 700;
+  line-height: 1;
+  // Центр за висотою великої літери, а не рядка шрифту: інакше «R» сидить нижче центру.
+  text-box: trim-both cap alphabetic;
 }
 
 .user__text {
@@ -49,7 +52,7 @@
 
 .user__email {
   overflow: hidden;
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--font-scale));
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -57,29 +60,41 @@
 
 .user__sync {
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--font-scale));
 
   &--error {
     color: var(--danger);
   }
 }
 
+// Шеврон: униз, коли меню закрите; плавно розвертається вгору, коли відкрите.
 .user__chev {
   flex: none;
-  color: var(--muted);
-  font-size: 11px;
-  transform: rotate(180deg);
-  transition: transform 0.15s ease;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition:
+    transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
+    stroke 0.12s ease;
 
   &--open {
-    transform: none;
+    transform: rotate(180deg);
+    stroke: var(--text);
   }
+}
+
+.user:hover .user__chev {
+  stroke: var(--text);
 }
 
 .clock {
   margin: 0 6px 6px;
   color: var(--danger);
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--font-scale));
   font-weight: 600;
 }
 
@@ -95,13 +110,30 @@
   border-radius: 10px;
   background: var(--panel);
   box-shadow: 0 12px 32px rgb(0 0 0 / 35%);
+  transform-origin: bottom center;
+  animation: menu-in 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu,
+  .user__chev {
+    animation: none;
+    transition: none;
+  }
 }
 
 .menu__email {
   overflow: hidden;
   padding: 6px 8px 8px;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: calc(11.5px * var(--font-scale));
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -116,7 +148,7 @@
   border-radius: 6px;
   background: transparent;
   color: var(--text);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--font-scale));
   text-align: left;
   cursor: pointer;
 
@@ -145,7 +177,7 @@
 kbd {
   color: var(--muted);
   font: inherit;
-  font-size: 11px;
+  font-size: calc(11px * var(--font-scale));
 }
 
 .menu__sep {

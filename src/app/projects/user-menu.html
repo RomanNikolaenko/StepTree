@@ -44,5 +44,7 @@
       {{ syncLabel() }}
     </span>
   </span>
-  <span class="user__chev" [class.user__chev--open]="open()" aria-hidden="true">⌃</span>
+  <svg class="user__chev" [class.user__chev--open]="open()" viewBox="0 0 16 16" aria-hidden="true">
+    <path d="M4 6l4 4 4-4" />
+  </svg>
 </button>

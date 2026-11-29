@@ -260,6 +260,21 @@ describe('App', () => {
       await fixture.whenStable();
       expect(document.documentElement.dataset['theme']).toBeUndefined();
     });
+
+    it('changes the font size from settings', async () => {
+      const { fixture, root } = await start();
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: ',', ctrlKey: true }));
+      await fixture.whenStable();
+      const settings = root.querySelector<HTMLElement>('[role="dialog"]')!;
+
+      expect(settings.textContent).toContain('Розмір шрифту');
+      buttonWithText(settings, '130%')!.click();
+      await fixture.whenStable();
+
+      expect(document.documentElement.style.getPropertyValue('--font-scale')).toBe('1.3');
+      expect(buttonWithText(settings, '130%')!.getAttribute('aria-checked')).toBe('true');
+      buttonWithText(settings, '100%')!.click();
+    });
   });
 
   describe('signed out', () => {
@@ -320,6 +335,79 @@ describe('App', () => {
       expect(fake.calls.signUp).toEqual([{ email: 'new@example.com', password: 'secret123' }]);
       expect(root.querySelector('.note')?.textContent).toContain('new@example.com');
       expect(root.querySelector('app-login h1')?.textContent).toContain('Вхід');
+    });
+
+    describe('forgot password', () => {
+      async function requestCode(email = 'dev@example.com') {
+        const started = await start({ session: null, recoveryCode: '123456' });
+        const { fixture, root } = started;
+        buttonWithText(root, 'Забули пароль?')!.click();
+        await fixture.whenStable();
+        expect(root.querySelector('app-login h1')?.textContent).toContain('Відновлення пароля');
+        type(root, 'email', email);
+        root.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+        await settle(fixture);
+        return started;
+      }
+
+      it('sends a reset code to the email', async () => {
+        const { fake, root } = await requestCode();
+
+        expect(fake.calls.resetPassword).toEqual(['dev@example.com']);
+        expect(root.querySelector('app-login h1')?.textContent).toContain('Новий пароль');
+        expect(root.querySelector('.note')?.textContent).toContain('dev@example.com');
+      });
+
+      it('rejects a wrong code without changing the password', async () => {
+        const { fixture, fake, root } = await requestCode();
+        type(root, 'code', '000000');
+        type(root, 'password', 'new-secret');
+        root.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+        await settle(fixture);
+
+        expect(root.querySelector('.error')?.textContent).toContain('Код недійсний');
+        expect(fake.calls.updatePassword).toEqual([]);
+        expect(root.querySelector('app-login')).not.toBeNull();
+      });
+
+      it('sets the new password and signs in', async () => {
+        const { fixture, fake, root } = await requestCode();
+        type(root, 'code', ' 123456 ');
+        type(root, 'password', 'new-secret');
+        root.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+        await settle(fixture);
+
+        expect(fake.calls.verifyOtp).toEqual([
+          { email: 'dev@example.com', token: '123456', type: 'recovery' },
+        ]);
+        expect(fake.calls.updatePassword).toEqual(['new-secret']);
+        expect(root.querySelector('app-login')).toBeNull();
+        expect(texts(root, '.card__text')[0]).toBe('StepTree');
+      });
+
+      it('checks the code and the new password before calling Supabase', async () => {
+        const { fixture, fake, root } = await requestCode();
+        type(root, 'code', '12');
+        type(root, 'password', 'new-secret');
+        root.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+        await settle(fixture);
+        expect(root.querySelector('.error')?.textContent).toContain('код');
+
+        type(root, 'code', '123456');
+        type(root, 'password', '123');
+        root.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+        await settle(fixture);
+        expect(root.querySelector('.error')?.textContent).toContain('6 символів');
+        expect(fake.calls.verifyOtp).toEqual([]);
+      });
+
+      it('goes back to sign in', async () => {
+        const { fixture, root } = await requestCode();
+        buttonWithText(root, 'Повернутися до входу')!.click();
+        await fixture.whenStable();
+
+        expect(root.querySelector('app-login h1')?.textContent).toContain('Вхід');
+      });
     });
   });
 });

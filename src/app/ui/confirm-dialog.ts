@@ -47,7 +47,7 @@ import { DialogService } from './dialog.service';
     .message {
       margin-top: 6px;
       color: var(--muted);
-      font-size: 13px;
+      font-size: calc(13px * var(--font-scale));
       line-height: 1.45;
     }
   `,

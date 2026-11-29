@@ -47,4 +47,35 @@ describe('SettingsService', () => {
     localStorage.setItem('step-tree.theme', 'neon');
     expect(TestBed.inject(SettingsService).theme()).toBe('system');
   });
+
+  describe('font size', () => {
+    const scale = () => document.documentElement.style.getPropertyValue('--font-scale');
+
+    beforeEach(() => document.documentElement.style.removeProperty('--font-scale'));
+
+    it('starts at 100%', () => {
+      const settings = TestBed.inject(SettingsService);
+      expect(settings.fontScale()).toBe(1);
+      expect(scale()).toBe('1');
+    });
+
+    it('scales every text and remembers the choice', () => {
+      const settings = TestBed.inject(SettingsService);
+
+      settings.setFontScale(1.15);
+
+      expect(settings.fontScale()).toBe(1.15);
+      expect(scale()).toBe('1.15');
+      expect(localStorage.getItem('step-tree.font-scale')).toBe('1.15');
+    });
+
+    it('applies the saved size on start and ignores unknown values', () => {
+      localStorage.setItem('step-tree.font-scale', '1.3');
+      expect(TestBed.inject(SettingsService).fontScale()).toBe(1.3);
+
+      TestBed.resetTestingModule();
+      localStorage.setItem('step-tree.font-scale', '7');
+      expect(TestBed.inject(SettingsService).fontScale()).toBe(1);
+    });
+  });
 });

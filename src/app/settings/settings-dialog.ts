@@ -1,10 +1,12 @@
+import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { AuthService } from '../auth/auth.service';
-import { SettingsService, Theme } from './settings.service';
+import { FONT_SCALES, SettingsService, Theme } from './settings.service';
 
-/** Вікно «Налаштування»: акаунт і тема. Відкривається з меню користувача або Ctrl+,. */
+/** Вікно «Налаштування»: акаунт, тема й розмір шрифту. Відкривається з меню користувача або Ctrl+,. */
 @Component({
   selector: 'app-settings-dialog',
+  imports: [DecimalPipe],
   template: `
     @if (settings.isOpen()) {
       <div class="modal-backdrop" (click)="settings.close()">
@@ -39,6 +41,23 @@ import { SettingsService, Theme } from './settings.service';
                   (click)="settings.setTheme(option.value)"
                 >
                   {{ option.label }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="row">
+            <span class="label" id="font-label">Розмір шрифту</span>
+            <div class="segmented" role="radiogroup" aria-labelledby="font-label">
+              @for (scale of fontScales; track scale) {
+                <button
+                  type="button"
+                  role="radio"
+                  [attr.aria-checked]="settings.fontScale() === scale"
+                  [class.on]="settings.fontScale() === scale"
+                  (click)="settings.setFontScale(scale)"
+                >
+                  {{ scale * 100 | number: '1.0-0' }}%
                 </button>
               }
             </div>
@@ -84,14 +103,14 @@ import { SettingsService, Theme } from './settings.service';
 
     .label {
       color: var(--muted);
-      font-size: 12px;
+      font-size: calc(12px * var(--font-scale));
       font-weight: 550;
     }
 
     .value {
       min-width: 0;
       overflow: hidden;
-      font-size: 12.5px;
+      font-size: calc(12.5px * var(--font-scale));
       text-overflow: ellipsis;
       white-space: nowrap;
     }
@@ -109,7 +128,7 @@ import { SettingsService, Theme } from './settings.service';
         border-radius: 6px;
         background: transparent;
         color: var(--muted);
-        font-size: 12px;
+        font-size: calc(12px * var(--font-scale));
         font-weight: 550;
         cursor: pointer;
 
@@ -130,6 +149,7 @@ import { SettingsService, Theme } from './settings.service';
 export class SettingsDialog {
   protected readonly settings = inject(SettingsService);
   protected readonly auth = inject(AuthService);
+  protected readonly fontScales = FONT_SCALES;
   protected readonly themes: { value: Theme; label: string }[] = [
     { value: 'system', label: 'Системна' },
     { value: 'light', label: 'Світла' },

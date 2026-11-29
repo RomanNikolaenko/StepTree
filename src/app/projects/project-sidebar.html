@@ -1,6 +1,14 @@
 <header class="head">
   <span class="head__title">ПРОЕКТИ</span>
-  <button class="plus" type="button" title="Новий проект" (click)="addProject()">+</button>
+  <button
+    class="plus"
+    type="button"
+    title="Новий проект"
+    aria-label="Новий проект"
+    (click)="addProject()"
+  >
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" /></svg>
+  </button>
 </header>
 
 <nav class="list">

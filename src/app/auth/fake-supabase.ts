@@ -24,12 +24,21 @@ export interface FakeSupabaseOptions {
   password?: string;
   /** Чи вимагає реєстрація підтвердження пошти (як у проекті StepTree). */
   confirmEmail?: boolean;
+  /** Код із листа для скидання пароля, який сервер приймає. */
+  recoveryCode?: string;
 }
 
 export function createFakeSupabase(options: FakeSupabaseOptions = {}) {
   let session = options.session ?? null;
   const listeners: Listener[] = [];
-  const calls = { signIn: [] as Credentials[], signUp: [] as Credentials[], signOut: 0 };
+  const calls = {
+    signIn: [] as Credentials[],
+    signUp: [] as Credentials[],
+    signOut: 0,
+    resetPassword: [] as string[],
+    verifyOtp: [] as { email: string; token: string; type: string }[],
+    updatePassword: [] as string[],
+  };
 
   const auth = {
     async getSession() {
@@ -65,6 +74,31 @@ export function createFakeSupabase(options: FakeSupabaseOptions = {}) {
       session = null;
       listeners.forEach((listener) => listener('SIGNED_OUT', null));
       return { error: null };
+    },
+    async resetPasswordForEmail(email: string) {
+      calls.resetPassword.push(email);
+      return { data: {}, error: null };
+    },
+    async verifyOtp(params: { email: string; token: string; type: string }) {
+      calls.verifyOtp.push(params);
+      if (params.token !== (options.recoveryCode ?? '123456')) {
+        return {
+          data: { session: null, user: null },
+          error: { code: 'otp_expired', status: 403, message: 'Token has expired or is invalid' },
+        };
+      }
+      session = fakeSession(undefined, params.email);
+      return { data: { session, user: session.user }, error: null };
+    },
+    async updateUser(attributes: { password?: string }) {
+      if (!session) {
+        return {
+          data: { user: null },
+          error: { code: 'session_not_found', status: 401, message: 'Auth session missing!' },
+        };
+      }
+      calls.updatePassword.push(attributes.password ?? '');
+      return { data: { user: session.user }, error: null };
     },
   };
 

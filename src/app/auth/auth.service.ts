@@ -22,6 +22,11 @@ function describe(error: AuthError): string {
       return 'Забагато спроб. Зачекайте хвилину й спробуйте знову.';
     case 'validation_failed':
       return 'Перевірте адресу пошти.';
+    case 'otp_expired':
+    case 'otp_disabled':
+      return 'Код недійсний або застарів. Надішліть новий.';
+    case 'same_password':
+      return 'Новий пароль має відрізнятися від попереднього.';
   }
   if (error.status === 0 || /fetch|network/i.test(error.message)) {
     return 'Немає з’єднання із сервером. Перевірте інтернет.';
@@ -70,6 +75,30 @@ export class AuthService {
     // Якщо в проекті ввімкнене підтвердження пошти, сесії ще немає — чекаємо на лист.
     if (data.session) this.session.set(data.session);
     return { ok: true, needsConfirmation: !data.session };
+  }
+
+  /**
+   * Надсилає лист для скидання пароля. Посилання з листа відкрилося б у браузері, а не в
+   * застосунку, тому користуються кодом із листа (у шаблоні Supabase «Reset password»
+   * має бути `{{ .Token }}`).
+   */
+  async requestPasswordReset(email: string): Promise<SignInResult> {
+    const { error } = await this.client.auth.resetPasswordForEmail(email.trim());
+    return error ? { ok: false, error: describe(error) } : { ok: true };
+  }
+
+  /** Перевіряє код із листа (вхід у режимі відновлення) і встановлює новий пароль. */
+  async resetPassword(email: string, code: string, password: string): Promise<SignInResult> {
+    const verified = await this.client.auth.verifyOtp({
+      email: email.trim(),
+      token: code.trim(),
+      type: 'recovery',
+    });
+    if (verified.error) return { ok: false, error: describe(verified.error) };
+    const updated = await this.client.auth.updateUser({ password });
+    if (updated.error) return { ok: false, error: describe(updated.error) };
+    this.session.set(verified.data.session);
+    return { ok: true };
   }
 
   async signOut(): Promise<void> {
