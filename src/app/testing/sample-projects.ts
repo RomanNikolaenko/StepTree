@@ -1,5 +1,5 @@
-import { Project, Step } from './models';
-import { newId } from './tree';
+import { Project, Step } from '../state/models';
+import { newId } from '../state/tree';
 
 type Seed = [title: string, done: boolean, children?: Seed[]];
 
@@ -17,8 +17,8 @@ function project(name: string, seeds: Seed[]): Project {
   return { id: newId(), name, steps: build(seeds) };
 }
 
-/** Стартові проекти з макету (.mock/mockup.html); з'являються, поки немає збереженого стану. */
-export function demoProjects(): Project[] {
+/** Лише для тестів: проекти з макету (.mock/mockup.html) у форматі версії 1. */
+export function sampleProjects(): Project[] {
   return [
     project('StepTree', [
       [

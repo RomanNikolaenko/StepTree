@@ -1,5 +1,6 @@
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
-import { demoProjects } from './demo-data';
+// Тимчасово (до Task 5): демо-дані переїхали у тестові фікстури.
+import { sampleProjects as demoProjects } from '../testing/sample-projects';
 import { Project, Step } from './models';
 import { StateStorage } from './storage';
 import {
