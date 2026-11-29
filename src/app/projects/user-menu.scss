@@ -1,0 +1,155 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+.user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+
+  &:hover,
+  &[aria-expanded='true'] {
+    background: color-mix(in srgb, var(--panel) 70%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--side);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.user__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.user__email {
+  overflow: hidden;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user__sync {
+  color: var(--muted);
+  font-size: 10.5px;
+
+  &--error {
+    color: var(--danger);
+  }
+}
+
+.user__chev {
+  flex: none;
+  color: var(--muted);
+  font-size: 11px;
+  transform: rotate(180deg);
+  transition: transform 0.15s ease;
+
+  &--open {
+    transform: none;
+  }
+}
+
+.clock {
+  margin: 0 6px 6px;
+  color: var(--danger);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+// Меню відкривається над кнопкою, на всю ширину сайдбару.
+.menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  padding: 6px;
+  border: 1px solid var(--line2);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 35%);
+}
+
+.menu__email {
+  overflow: hidden;
+  padding: 6px 8px 8px;
+  color: var(--muted);
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    outline: 0;
+    background: rgb(255 255 255 / 8%);
+  }
+
+  svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.menu__label {
+  flex: 1;
+}
+
+kbd {
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+}
+
+.menu__sep {
+  height: 1px;
+  margin: 5px 4px;
+  background: var(--line2);
+}

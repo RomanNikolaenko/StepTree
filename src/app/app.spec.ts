@@ -46,6 +46,19 @@ function type(root: HTMLElement, name: string, value: string) {
   input.dispatchEvent(new Event('input'));
 }
 
+function buttonWithText(root: HTMLElement, text: string): HTMLButtonElement | undefined {
+  return Array.from(root.querySelectorAll<HTMLButtonElement>('button')).find((button) =>
+    button.textContent?.includes(text),
+  );
+}
+
+/** Вихід через меню користувача внизу сайдбару. */
+async function signOut(fixture: Awaited<ReturnType<typeof start>>['fixture'], root: HTMLElement) {
+  root.querySelector<HTMLButtonElement>('.user')!.click();
+  await fixture.whenStable();
+  buttonWithText(root.querySelector('[role="menu"]')!, 'Вийти')!.click();
+}
+
 /** Локальний файл користувача у форматі версії 1 з проектами з макету. */
 function seedSampleProjects() {
   const projects = sampleProjects();
@@ -75,7 +88,7 @@ describe('App', () => {
         '9 / 9 кроків · 100%',
         '2 / 16 кроків · 12%',
       ]);
-      expect(root.querySelector('.foot__email')?.textContent).toContain('dev@example.com');
+      expect(root.querySelector('.user__email')?.textContent).toContain('dev@example.com');
     });
 
     it('shows the selected project as a numbered checkbox tree', async () => {
@@ -134,7 +147,7 @@ describe('App', () => {
       const { fixture, remote, root } = await start();
       await settle(fixture);
 
-      expect(root.querySelector('.foot__sync')?.textContent?.trim()).toBe('Синхронізовано');
+      expect(root.querySelector('.user__sync')?.textContent?.trim()).toBe('Синхронізовано');
       expect(remote.projects.size).toBe(3);
     });
 
@@ -148,7 +161,7 @@ describe('App', () => {
       await TestBed.inject(SyncService).syncNow();
       await settle(fixture);
 
-      expect(root.querySelector('.foot__sync')?.textContent?.trim()).toBe(
+      expect(root.querySelector('.user__sync')?.textContent?.trim()).toBe(
         'Офлайн · 1 зміна в черзі',
       );
     });
@@ -156,7 +169,7 @@ describe('App', () => {
     it('stops syncing on sign out', async () => {
       const { fixture, remote, root } = await start();
       await settle(fixture);
-      root.querySelector<HTMLButtonElement>('.foot__out')!.click();
+      await signOut(fixture, root);
       await settle(fixture);
       const requests = remote.requestCount;
 
@@ -171,12 +184,81 @@ describe('App', () => {
 
     it('signs out back to the login screen and hides the projects', async () => {
       const { fixture, fake, root } = await start();
-      root.querySelector<HTMLButtonElement>('.foot__out')!.click();
+      await signOut(fixture, root);
       await settle(fixture);
 
       expect(fake.calls.signOut).toBe(1);
       expect(root.querySelector('app-login')).not.toBeNull();
       expect(root.querySelector('.card__text')).toBeNull();
+    });
+
+    it('asks in the app’s own dialog before deleting a project', async () => {
+      const { fixture, root } = await start();
+      const deleteFirst = () => root.querySelector<HTMLButtonElement>('.card__del')!.click();
+
+      deleteFirst();
+      await fixture.whenStable();
+      const dialog = root.querySelector<HTMLElement>('[role="alertdialog"]')!;
+      expect(dialog.textContent).toContain('«StepTree»');
+      buttonWithText(dialog, 'Скасувати')!.click();
+      await settle(fixture);
+      expect(texts(root, '.card__text')[0]).toBe('StepTree');
+
+      deleteFirst();
+      await fixture.whenStable();
+      buttonWithText(root.querySelector('[role="alertdialog"]')!, 'Видалити')!.click();
+      await settle(fixture);
+      expect(texts(root, '.card__text')).not.toContain('StepTree');
+      expect(root.querySelector('[role="alertdialog"]')).toBeNull();
+    });
+
+    it('asks before deleting a step with sub-steps', async () => {
+      const { fixture, root } = await start();
+      const firstRow = root.querySelector<HTMLElement>('.row')!;
+
+      buttonWithText(firstRow, '✕')!.click();
+      await fixture.whenStable();
+      const dialog = root.querySelector<HTMLElement>('[role="alertdialog"]')!;
+      expect(dialog.textContent).toContain('Крок 1 «Підготовка»');
+      buttonWithText(dialog, 'Видалити')!.click();
+      await settle(fixture);
+
+      expect(texts(root, '.ttl')).not.toContain('Підготовка');
+    });
+
+    it('opens a user menu with only Settings and Log out', async () => {
+      const { fixture, root } = await start();
+      expect(root.querySelector('.avatar')?.textContent?.trim()).toBe('D');
+
+      root.querySelector<HTMLButtonElement>('.user')!.click();
+      await fixture.whenStable();
+
+      const menu = root.querySelector<HTMLElement>('[role="menu"]')!;
+      expect(menu.textContent).toContain('dev@example.com');
+      expect(menu.querySelectorAll('[role="menuitem"]')).toHaveLength(2);
+      expect(texts(menu, '.menu__label')).toEqual(['Налаштування', 'Вийти']);
+      expect(menu.querySelector('kbd')?.textContent).toBe('Ctrl+,');
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      await fixture.whenStable();
+      expect(root.querySelector('[role="menu"]')).toBeNull();
+    });
+
+    it('opens settings with Ctrl+, and switches the theme', async () => {
+      const { fixture, root } = await start();
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: ',', ctrlKey: true }));
+      await fixture.whenStable();
+      const settings = root.querySelector<HTMLElement>('[role="dialog"]')!;
+      expect(settings.querySelector('h2')?.textContent).toContain('Налаштування');
+
+      buttonWithText(settings, 'Темна')!.click();
+      await fixture.whenStable();
+      expect(document.documentElement.dataset['theme']).toBe('dark');
+
+      buttonWithText(settings, 'Системна')!.click();
+      await fixture.whenStable();
+      expect(document.documentElement.dataset['theme']).toBeUndefined();
     });
   });
 

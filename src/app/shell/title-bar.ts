@@ -31,6 +31,8 @@ import { Logo } from './logo';
     }
 
     .logo {
+      --logo-green: var(--side-accent);
+
       font-size: 12px;
       pointer-events: none;
     }
@@ -65,7 +67,7 @@ import { Logo } from './logo';
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { 'data-tauri-drag-region': '' },
+  host: { 'data-tauri-drag-region': '', class: 'on-side' },
 })
 export class TitleBar {
   protected minimize(): void {

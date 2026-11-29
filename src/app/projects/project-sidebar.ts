@@ -1,41 +1,20 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { AuthService } from '../auth/auth.service';
+import { Component, inject, signal } from '@angular/core';
 import { ProjectsStore } from '../state/projects-store';
 import { AutoFocus } from '../steps/auto-focus';
-import { SyncService } from '../sync/sync.service';
-import { changesLabel } from './changes-label';
-
-/** Милозвучність: після голосного — «в черзі» («1 зміна в черзі»), після приголосного — «у». */
-function inQueue(label: string): string {
-  return /[аеєиіїоуюя]$/i.test(label) ? `${label} в черзі` : `${label} у черзі`;
-}
+import { DialogService } from '../ui/dialog.service';
+import { UserMenu } from './user-menu';
 
 @Component({
   selector: 'app-project-sidebar',
-  imports: [AutoFocus],
+  imports: [AutoFocus, UserMenu],
   templateUrl: './project-sidebar.html',
   styleUrl: './project-sidebar.scss',
+  host: { class: 'on-side' },
 })
 export class ProjectSidebar {
   protected readonly store = inject(ProjectsStore);
-  protected readonly auth = inject(AuthService);
-  protected readonly sync = inject(SyncService);
+  private readonly dialog = inject(DialogService);
   protected readonly editingId = signal<string | null>(null);
-
-  /** Рядок стану синхронізації внизу сайдбару. */
-  protected readonly syncLabel = computed(() => {
-    const status = this.sync.status();
-    switch (status.state) {
-      case 'syncing':
-        return 'Синхронізація…';
-      case 'offline':
-        return status.pending ? `Офлайн · ${inQueue(changesLabel(status.pending))}` : 'Офлайн';
-      case 'error':
-        return 'Помилка синхронізації';
-      default:
-        return 'Синхронізовано';
-    }
-  });
 
   protected addProject(): void {
     this.editingId.set(this.store.addProject());
@@ -54,14 +33,14 @@ export class ProjectSidebar {
     }
   }
 
-  protected deleteProject(event: MouseEvent, id: string, name: string): void {
+  protected async deleteProject(event: MouseEvent, id: string, name: string): Promise<void> {
     event.stopPropagation();
-    if (confirm(`Видалити проект «${name}» разом з усіма кроками?`)) {
-      this.store.deleteProject(id);
-    }
-  }
-
-  protected signOut(): void {
-    void this.auth.signOut();
+    const confirmed = await this.dialog.confirm({
+      title: 'Видалити проект?',
+      message: `Проект «${name}» буде видалено разом з усіма кроками на всіх ваших комп'ютерах.`,
+      confirmLabel: 'Видалити',
+      danger: true,
+    });
+    if (confirmed) this.store.deleteProject(id);
   }
 }

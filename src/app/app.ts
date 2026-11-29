@@ -3,21 +3,26 @@ import { isTauri } from '@tauri-apps/api/core';
 import { AuthService } from './auth/auth.service';
 import { Login } from './auth/login';
 import { ProjectSidebar } from './projects/project-sidebar';
+import { SettingsDialog } from './settings/settings-dialog';
+import { SettingsService } from './settings/settings.service';
 import { TitleBar } from './shell/title-bar';
 import { ProjectsStore } from './state/projects-store';
 import { StepTree } from './steps/step-tree';
 import { SyncService } from './sync/sync.service';
+import { ConfirmDialog } from './ui/confirm-dialog';
 
 @Component({
-  imports: [Login, ProjectSidebar, StepTree, TitleBar],
+  imports: [ConfirmDialog, Login, ProjectSidebar, SettingsDialog, StepTree, TitleBar],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
+  host: { '(document:keydown)': 'onKeydown($event)' },
 })
 export class App {
   protected readonly auth = inject(AuthService);
   protected readonly store = inject(ProjectsStore);
   private readonly sync = inject(SyncService);
+  private readonly settings = inject(SettingsService);
   /** Власний заголовок потрібен лише у вікні Tauri; у браузері (ng serve) його немає. */
   protected readonly isDesktop = isTauri();
 
@@ -29,6 +34,7 @@ export class App {
       untracked(() => {
         if (!userId) {
           this.sync.stop();
+          this.settings.close();
           void this.store.close();
           return;
         }
@@ -37,5 +43,13 @@ export class App {
         });
       });
     });
+  }
+
+  /** Ctrl+, (⌘+, на macOS) — налаштування. */
+  protected onKeydown(event: KeyboardEvent): void {
+    if ((event.ctrlKey || event.metaKey) && event.key === ',' && this.auth.user()) {
+      event.preventDefault();
+      this.settings.open();
+    }
   }
 }

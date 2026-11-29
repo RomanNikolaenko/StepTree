@@ -19,8 +19,6 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   `,
   styles: `
     :host {
-      --logo-green: #2f9e55;
-
       display: inline-flex;
       align-items: center;
       gap: 0.35em;
@@ -28,12 +26,6 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       font-weight: 650;
       letter-spacing: -0.01em;
       white-space: nowrap;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :host {
-        --logo-green: #4cc26f;
-      }
     }
 
     .mark {

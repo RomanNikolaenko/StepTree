@@ -1,40 +1,86 @@
 // Inter (variable, weights 100–900), bundled from @fontsource-variable/inter.
 @use '@fontsource-variable/inter';
 
-// Кольори з макету (.mock/mockup.html). Тема береться із системи.
+// Зелена гама: темно-зелений сайдбар і заголовок вікна, світла (або темна) робоча область.
+// Тема — із системи або примусова з налаштувань (`<html data-theme="light|dark">`).
+@mixin dark-tokens {
+  color-scheme: dark;
+
+  --bg: #111915;
+  --panel: #17211c;
+  --text: #e3ece6;
+  --muted: #8ea398;
+  --line: #223129;
+  --line2: #33473b;
+  --accent: #5ec27d;
+  --accent-soft: #1d3327;
+  --on-accent: #0c1a11;
+  --danger: #f07474;
+  --logo-green: #4cc26f;
+
+  --side: #0d241a;
+  --side-card: #173a2b;
+  --side-text: #e3ece6;
+  --side-muted: #86a895;
+  --side-line: #18352a;
+  --side-line2: #285341;
+  --side-accent: #6fd08c;
+  --side-danger: #ff9f95;
+}
+
 :root {
   --font-sans:
     'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
     sans-serif;
 
-  color-scheme: light dark;
+  color-scheme: light;
 
-  --bg: #f7f8fa;
+  --logo-green: #2f9e55;
+  --bg: #f2f6f1;
   --panel: #ffffff;
-  --side: #eff1f5;
-  --text: #15181f;
-  --muted: #71798a;
-  --line: #e4e7ec;
-  --line2: #cfd4dd;
-  --accent: #5b5bd6;
-  --accent-soft: #ececfb;
+  --text: #16261d;
+  --muted: #66796d;
+  --line: #dde7da;
+  --line2: #c3d3c0;
+  --accent: #2f8a4b;
+  --accent-soft: #e3f1e1;
   --on-accent: #ffffff;
   --danger: #d64545;
+
+  // Сайдбар і заголовок вікна: темно-зелені в обох темах. Усередині них ці значення
+  // підставляються замість загальних (див. app.scss і title-bar.ts).
+  --side: #1f4a38;
+  --side-card: #2d6249;
+  --side-text: #eef6f0;
+  --side-muted: #a8c4b3;
+  --side-line: #2e5c48;
+  --side-line2: #3f7560;
+  --side-accent: #8fd6a2;
+  --side-danger: #ffb0a6;
+}
+
+:root[data-theme='dark'] {
+  @include dark-tokens;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #16181d;
-    --panel: #1c1f26;
-    --side: #13151a;
-    --text: #e8eaf0;
-    --muted: #8b93a3;
-    --line: #272b34;
-    --line2: #3a404d;
-    --accent: #8d8df0;
-    --accent-soft: #24253a;
-    --danger: #f07474;
+  :root:not([data-theme='light']) {
+    @include dark-tokens;
   }
+}
+
+// Сайдбар і заголовок вікна (клас на їхніх host-елементах): кольори сайдбару підставляються
+// замість загальних, тож наявні стилі всередині стають світлими на темно-зеленому.
+.on-side {
+  --panel: var(--side-card);
+  --text: var(--side-text);
+  --muted: var(--side-muted);
+  --line: var(--side-line);
+  --line2: var(--side-line2);
+  --accent: var(--side-accent);
+  --danger: var(--side-danger);
+
+  color: var(--text);
 }
 
 * {
@@ -104,9 +150,70 @@ input {
     }
   }
 
+  &--danger {
+    border-color: var(--danger);
+    background: var(--danger);
+    color: #fff;
+
+    &:hover {
+      background: var(--danger);
+      filter: brightness(1.08);
+    }
+  }
+
   &:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
+  }
+}
+
+// Модальні вікна (підтвердження, налаштування): затемнення і картка по центру.
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(0 0 0 / 45%);
+  animation: modal-fade 0.12s ease-out;
+}
+
+.modal {
+  width: 100%;
+  max-width: 380px;
+  padding: 20px 20px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 18px 48px rgb(0 0 0 / 30%);
+  animation: modal-rise 0.14s ease-out;
+
+  h2 {
+    font-size: 15px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+}
+
+.modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+@keyframes modal-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes modal-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
   }
 }
 

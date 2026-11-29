@@ -10,6 +10,7 @@ import {
 import { ProjectsStore } from '../state/projects-store';
 import { StepRow } from '../state/models';
 import { flatten } from '../state/tree';
+import { DialogService } from '../ui/dialog.service';
 import { AutoFocus } from './auto-focus';
 
 @Component({
@@ -20,6 +21,7 @@ import { AutoFocus } from './auto-focus';
 })
 export class StepTree {
   protected readonly store = inject(ProjectsStore);
+  private readonly dialog = inject(DialogService);
   protected readonly rows = computed(() => flatten(this.store.selectedProject()?.steps ?? []));
   protected readonly editingId = signal<string | null>(null);
   protected readonly editingProjectName = signal(false);
@@ -51,8 +53,17 @@ export class StepTree {
     this.editingId.set(this.store.addChild(id));
   }
 
-  protected remove(row: StepRow): void {
-    if (row.hasChildren && !confirm(`Видалити крок ${row.number} разом із підкроками?`)) return;
+  /** Крок без підкроків видаляється одразу; з підкроками — після підтвердження. */
+  protected async remove(row: StepRow): Promise<void> {
+    if (row.hasChildren) {
+      const confirmed = await this.dialog.confirm({
+        title: 'Видалити крок?',
+        message: `Крок ${row.number} «${row.step.title || 'Без назви'}» буде видалено разом з усіма підкроками.`,
+        confirmLabel: 'Видалити',
+        danger: true,
+      });
+      if (!confirmed) return;
+    }
     this.store.remove(row.step.id);
   }
 

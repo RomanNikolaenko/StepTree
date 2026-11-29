@@ -7,6 +7,7 @@ import {
 import { provideRouter } from '@angular/router';
 import { routes } from './app.routes';
 import { AuthService } from './auth/auth.service';
+import { SettingsService } from './settings/settings.service';
 import { ProjectsStore } from './state/projects-store';
 
 export const appConfig: ApplicationConfig = {
@@ -18,6 +19,8 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(async () => {
       const auth = inject(AuthService);
       const store = inject(ProjectsStore);
+      // Збережена тема застосовується до першого рендеру, щоб вікно не блимало.
+      inject(SettingsService);
       await auth.init();
       const userId = auth.userId();
       if (userId) await store.open(userId);

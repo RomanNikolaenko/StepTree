@@ -50,19 +50,5 @@
 </nav>
 
 <footer class="foot">
-  <div class="foot__user">
-    <span class="foot__email" [title]="auth.email()">{{ auth.email() }}</span>
-    <button class="foot__out" type="button" (click)="signOut()">Вийти</button>
-  </div>
-  @let status = sync.status();
-  <div
-    class="foot__sync"
-    [class.foot__sync--error]="status.state === 'error'"
-    [title]="status.message ?? ''"
-  >
-    {{ syncLabel() }}
-  </div>
-  @if (status.clockAhead) {
-    <div class="foot__clock">Перевірте час на комп'ютері</div>
-  }
+  <app-user-menu />
 </footer>

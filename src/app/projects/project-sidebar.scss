@@ -126,56 +126,7 @@
 }
 
 .foot {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
   margin-top: auto;
-  padding: 8px 4px 2px;
+  padding-top: 8px;
   border-top: 1px solid var(--line);
-}
-
-.foot__user {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-}
-
-.foot__email {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.foot__out {
-  flex: none;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-  font-size: 11px;
-  cursor: pointer;
-
-  &:hover {
-    color: var(--danger);
-  }
-}
-
-.foot__sync {
-  color: var(--muted);
-  font-size: 10px;
-  opacity: 0.8;
-
-  &--error {
-    color: var(--danger);
-    opacity: 1;
-  }
-}
-
-.foot__clock {
-  color: var(--danger);
-  font-size: 10px;
-  font-weight: 600;
 }
