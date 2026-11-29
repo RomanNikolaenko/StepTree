@@ -4,6 +4,7 @@ import { appConfig } from './app.config';
 import { createFakeSupabase, fakeSession, type FakeSupabaseOptions } from './auth/fake-supabase';
 import { SUPABASE } from './auth/supabase';
 import { ProjectsStore } from './state/projects-store';
+import { sampleProjects } from './testing/sample-projects';
 
 /** Повний старт застосунку (як у main.ts) з підставним Supabase. */
 async function start(options: FakeSupabaseOptions = { session: fakeSession() }) {
@@ -35,8 +36,20 @@ function type(root: HTMLElement, name: string, value: string) {
   input.dispatchEvent(new Event('input'));
 }
 
+/** Локальний файл користувача у форматі версії 1 з проектами з макету. */
+function seedSampleProjects() {
+  const projects = sampleProjects();
+  localStorage.setItem(
+    `step-tree.v1:${fakeSession().user.id}`,
+    JSON.stringify({ projects, selectedProjectId: projects[0].id }),
+  );
+}
+
 describe('App', () => {
-  beforeEach(() => localStorage.clear());
+  beforeEach(() => {
+    localStorage.clear();
+    seedSampleProjects();
+  });
 
   describe('signed in', () => {
     it('lists the demo projects with their progress', async () => {

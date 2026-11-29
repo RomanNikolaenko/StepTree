@@ -1,16 +1,8 @@
 import { Step } from './models';
-import {
-  flatten,
-  hasExpandedParent,
-  hasParent,
-  newStep,
-  normalize,
-  progressOf,
-  setCollapsedAll,
-} from './tree';
+import { flatten, hasExpandedParent, hasParent, progressOf } from './tree';
 
 function step(title: string, children: Step[] = [], done = false): Step {
-  return { ...newStep(title), done, children };
+  return { id: crypto.randomUUID(), title, done, collapsed: false, children };
 }
 
 describe('tree', () => {
@@ -32,23 +24,13 @@ describe('tree', () => {
     expect(flatten(steps).map((row) => row.number)).toEqual(['1']);
   });
 
-  it('marks a parent done only when every child is done', () => {
-    const steps = normalize([step('Батько', [step('A', [], true), step('B', [], false)])]);
-    expect(steps[0].done).toBe(false);
-
-    const all = normalize([step('Батько', [step('A', [], true), step('B', [], true)])]);
-    expect(all[0].done).toBe(true);
-  });
-
   it('flags a parent as partial only when some, but not all, leaves are done', () => {
-    const rows = flatten(
-      normalize([
-        step('Частково', [step('A', [], true), step('B')]),
-        step('Усе', [step('A', [], true)]),
-        step('Нічого', [step('A')]),
-        step('Листок', [], true),
-      ]),
-    );
+    const rows = flatten([
+      step('Частково', [step('A', [], true), step('B')]),
+      step('Усе', [step('A', [], true)]),
+      step('Нічого', [step('A')]),
+      step('Листок', [], true),
+    ]);
     const partialOf = (title: string) => rows.find((row) => row.step.title === title)?.partial;
 
     expect(partialOf('Частково')).toBe(true);
@@ -71,20 +53,13 @@ describe('tree', () => {
     expect(progressOf(leaves).percent).toBe(99);
   });
 
-  it('collapses and expands every branch', () => {
-    const steps = [step('Батько', [step('Підбатько', [step('Листок')])]), step('Самостійний')];
+  it('detects branches and whether any is expanded', () => {
+    const steps = [step('Батько', [step('Листок')]), step('Самостійний')];
     expect(hasParent(steps)).toBe(true);
     expect(hasExpandedParent(steps)).toBe(true);
 
-    const collapsed = setCollapsedAll(steps, true);
-    expect(collapsed[0].collapsed).toBe(true);
-    expect(collapsed[0].children[0].collapsed).toBe(true);
-    expect(collapsed[1].collapsed).toBe(false);
-    expect(hasExpandedParent(collapsed)).toBe(false);
-    expect(flatten(collapsed).map((row) => row.number)).toEqual(['1', '2']);
-
-    const expanded = setCollapsedAll(collapsed, false);
-    expect(flatten(expanded).map((row) => row.number)).toEqual(['1', '1.1', '1.1.1', '2']);
+    steps[0].collapsed = true;
+    expect(hasExpandedParent(steps)).toBe(false);
   });
 
   it('has no branches when every step is a leaf', () => {

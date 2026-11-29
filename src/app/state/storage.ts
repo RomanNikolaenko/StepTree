@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { invoke, isTauri } from '@tauri-apps/api/core';
 
 const STORAGE_KEY = 'step-tree.v1';
@@ -10,7 +10,7 @@ const SAVE_DELAY_MS = 250;
  * варіант — localStorage, щоб фронтенд можна було розробляти без збірки Tauri.
  */
 @Injectable({ providedIn: 'root' })
-export class StateStorage {
+export class StateStorage implements OnDestroy {
   readonly isDesktop = isTauri();
 
   private timer: ReturnType<typeof setTimeout> | null = null;
@@ -46,6 +46,25 @@ export class StateStorage {
     this.pending = null;
     if (payload) this.writing = this.writing.then(() => this.write(payload.scope, payload.json));
     await this.writing;
+  }
+
+  /**
+   * Сервіс знищується (закриття застосунку, кінець тесту): відкладений запис не має ні
+   * загубитися, ні спрацювати пізніше поверх чужих даних — пишемо його негайно.
+   */
+  ngOnDestroy(): void {
+    if (this.timer) {
+      clearTimeout(this.timer);
+      this.timer = null;
+    }
+    const payload = this.pending;
+    this.pending = null;
+    if (!payload) return;
+    if (this.isDesktop) {
+      void invoke('save_state', { scope: payload.scope, json: payload.json });
+    } else {
+      localStorage.setItem(`${STORAGE_KEY}:${payload.scope}`, payload.json);
+    }
   }
 
   private async write(scope: string, json: string): Promise<void> {

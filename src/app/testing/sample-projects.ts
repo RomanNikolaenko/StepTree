@@ -1,11 +1,10 @@
 import { Project, Step } from '../state/models';
-import { newId } from '../state/tree';
 
 type Seed = [title: string, done: boolean, children?: Seed[]];
 
 function build(seeds: Seed[]): Step[] {
   return seeds.map(([title, done, children = []]) => ({
-    id: newId(),
+    id: crypto.randomUUID(),
     title,
     done: children.length ? children.every(([, childDone]) => childDone) : done,
     collapsed: false,
@@ -14,7 +13,7 @@ function build(seeds: Seed[]): Step[] {
 }
 
 function project(name: string, seeds: Seed[]): Project {
-  return { id: newId(), name, steps: build(seeds) };
+  return { id: crypto.randomUUID(), name, steps: build(seeds) };
 }
 
 /** Лише для тестів: проекти з макету (.mock/mockup.html) у форматі версії 1. */
