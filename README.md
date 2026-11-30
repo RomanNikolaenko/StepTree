@@ -22,7 +22,7 @@
 ```sh
 npm install            # залежності фронтенду
 npm run tauri dev      # запуск застосунку (Angular dev server + вікно Tauri)
-npm run tauri build    # збірка інсталятора
+npm run tauri build    # збірка інсталятора (у Windows — в один клік, без «Next», з іконкою StepTree)
 npm test               # тести Angular (Vitest)
 npx tauri icon src-tauri/icons/app-icon.svg   # перегенерувати іконки застосунку з лого
 ```
