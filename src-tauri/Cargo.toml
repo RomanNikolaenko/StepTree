@@ -1,6 +1,6 @@
 [package]
 name = "step-tree"
-version = "0.1.0"
+version = "0.1.1"
 description = "StepTree desktop app"
 authors = []
 license = ""
