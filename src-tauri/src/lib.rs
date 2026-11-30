@@ -71,7 +71,25 @@ fn save_state(app: AppHandle, scope: String, json: String) -> Result<(), String>
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default();
+
+    // Вікно відкривається таким, яким його закрили: розгорнутим або звичайним, з тим самим
+    // розміром і місцем. Перший запуск — розгорнуте (`maximized` у tauri.conf.json).
+    // Плагін реєструється до створення вікна, інакше не встигне його відновити.
+    // Видимість і рамку не запам'ятовуємо: рамка завжди власна, а вікно завжди показується.
+    #[cfg(desktop)]
+    let builder = {
+        use tauri_plugin_window_state::StateFlags;
+        builder.plugin(
+            tauri_plugin_window_state::Builder::default()
+                .with_state_flags(
+                    StateFlags::all() & !StateFlags::VISIBLE & !StateFlags::DECORATIONS,
+                )
+                .build(),
+        )
+    };
+
+    builder
         .setup(|app| {
             if cfg!(debug_assertions) {
                 app.handle().plugin(
