@@ -207,6 +207,22 @@ describe('ProjectsStore', () => {
     expect(store.pendingRows().projects.map((row) => row.id)).toEqual([id]);
   });
 
+  // Час створення ставить пристрій. Новий проект усе одно має стати першим, навіть якщо годинник
+  // цього пристрою відстає від пристрою, де створено найновіший проект, або час той самий до мілісекунди.
+  it('puts a new project first even when the clock is behind', async () => {
+    const store = await openSynced();
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(Date.now() - 60_000);
+    try {
+      for (let i = 0; i < 20; i++) {
+        const id = store.addProject(`Новий ${i}`);
+        expect(store.projects()[0].id).toBe(id);
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('deleting a project hides it and selects the next one', async () => {
     const store = await openSynced();
     const [first, second] = store.projects();

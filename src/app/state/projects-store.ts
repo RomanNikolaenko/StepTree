@@ -296,6 +296,15 @@ export class ProjectsStore {
   /** Назва обов'язкова: інтерфейс питає її у вікні (`ProjectDialogs.create`). */
   addProject(name: string): string {
     const id = crypto.randomUUID();
+    // Список — новіші першими, і новий проект має стати першим, навіть якщо годинник цього
+    // пристрою відстає від того, де створено найновіший, або показує ту саму мілісекунду.
+    const newest = Math.max(
+      0,
+      ...Object.values(this.state().projects)
+        .map((row) => Date.parse(row.createdAt))
+        .filter(Number.isFinite),
+    );
+    const createdAt = new Date(Math.max(Date.now(), newest + 1)).toISOString();
     this.change((change, ownerId) => {
       const stamp = change.stamp();
       change.putProject({
@@ -305,7 +314,7 @@ export class ProjectsStore {
         nameHlc: stamp,
         deleted: false,
         deletedHlc: stamp,
-        createdAt: new Date().toISOString(),
+        createdAt,
         updatedAt: null,
       });
       change.ui.selectedProjectId = id;
