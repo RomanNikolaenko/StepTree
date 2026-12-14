@@ -1,0 +1,33 @@
+name: Keep Supabase awake
+
+# Безкоштовний проект Supabase стає на паузу після тижня без активності, і тоді вхід у застосунок
+# не працює. Раз на три дні робимо один запит до бази. Якщо проект уже на паузі, запуск падає,
+# і GitHub надсилає лист — тоді проект треба відновити в панелі Supabase.
+# GitHub вимикає розклад, якщо в репозиторії 60 днів немає комітів (і попереджає листом).
+on:
+  schedule:
+    - cron: '17 6 */3 * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/keep-awake.yml
+      - .github/scripts/keep-awake.sh
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    name: Ping Supabase
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            .github/scripts/keep-awake.sh
+            src/app/auth/supabase.ts
+          sparse-checkout-cone-mode: false
+
+      - run: bash .github/scripts/keep-awake.sh

@@ -1,2 +1,3 @@
 # SQLx зберігає контрольну суму міграції: CRLF після checkout на Windows зламав би її.
 *.sql text eol=lf
+*.sh text eol=lf
